@@ -7,6 +7,7 @@
  * POST {action:'announcement'}    同 GET announcement
  * POST {action:'check'}           手动检查更新（需 CSRF；30 秒冷却；拉取清单 + 验签 + 写缓存）
  * POST {action:'dismiss', id}     关闭公告（需 CSRF；写 app_state 关闭映射）
+ * POST {action:'popup_dismiss'}   记录登录后更新弹窗关闭记忆（需 CSRF；写 app_state 键 upd.popup.dismiss）
  * POST {action:'prepare'}         下载并准备更新（仅登录 + CSRF；校验签名与哈希后暂存并备份，不改站点业务文件）
  * POST {action:'apply'}           执行覆盖（需新鲜会话；原子覆盖并健康核对，失败自动回滚）
  * POST {action:'rollback'}        回滚到备份（需新鲜会话；幂等，可重复重试）
@@ -94,6 +95,7 @@ function nest_update_http_payload(PDO $pdo, string $siteRoot, array $cfg, $manif
         'cooldown' => $cooldown,
         'canRollback' => $canRollback,
         'preparedVersion' => $preparedVersion,
+        'popupDismissed' => nest_upd_popup_dismiss_get($pdo),
     ];
 }
 
@@ -137,7 +139,7 @@ try {
     }
 
     /* 前置方法矩阵：所有写动作只接受 POST（GET 一律 405；POST 已在入口校验 CSRF） */
-    $writeOnlyActions = ['check', 'dismiss', 'prepare', 'apply', 'rollback'];
+    $writeOnlyActions = ['check', 'dismiss', 'popup_dismiss', 'prepare', 'apply', 'rollback'];
     if (in_array($action, $writeOnlyActions, true) && $method !== 'POST') {
         nest_fail('写操作请使用 POST', 405);
     }
@@ -251,6 +253,27 @@ try {
         }
         nest_audit('announcement_dismiss', $id);
         nest_json(['ok' => true, 'id' => $id]);
+    }
+
+    /* ---------- popup_dismiss：登录后更新弹窗关闭记忆（仅 POST + CSRF） ---------- */
+    if ($action === 'popup_dismiss') {
+        $version = isset($in['version']) && is_string($in['version']) ? $in['version'] : '';
+        $annId = isset($in['annId']) && is_string($in['annId']) ? $in['annId'] : '';
+        if ($version !== '' && (strlen($version) > 16 || preg_match('/^V\d+\.\d+$/', $version) !== 1)) {
+            nest_fail('弹窗关闭参数无效', 400, ['code' => 'bad_popup_state']);
+        }
+        if ($annId !== '' && preg_match('/^[A-Za-z0-9._-]{1,64}$/', $annId) !== 1) {
+            nest_fail('弹窗关闭参数无效', 400, ['code' => 'bad_popup_state']);
+        }
+        if (!nest_upd_popup_dismiss_set($pdo, $version, $annId)) {
+            nest_fail('更新服务暂时不可用，请稍后重试', 500, ['code' => 'update_error']);
+        }
+        nest_audit('update_popup_dismiss', ($version === '' ? '-' : $version) . ':' . ($annId === '' ? '-' : $annId));
+        nest_json([
+            'ok' => true,
+            'version' => ($version === '' ? null : $version),
+            'annId' => ($annId === '' ? null : $annId),
+        ]);
     }
 
     /* ---------- prepare / apply / rollback：宝塔热更新写站点动作 ---------- */

@@ -1,6 +1,6 @@
 # Nest 台账 · Docker 部署说明（DOCKER.md）
 
-> 适用版本：V0.48（镜像由仓库根 `Dockerfile` 构建，编排见 `docker-compose.yml`）。
+> 适用版本：V0.49（镜像由仓库根 `Dockerfile` 构建，编排见 `docker-compose.yml`）。
 > 设计口径：**一条命令起栈 `docker compose up -d --build` + 一次浏览器安装向导 `/install/`**。
 > 本方案**不写 `config.php`、不设 `NEST_CONFIG` / `NEST_APP_SECRET` / `NEST_SECRET_FILE`**；数据库由安装器建表，compose 只创建空库。
 
@@ -167,7 +167,7 @@ docker compose restart app
 
 ## 6. 更新应用
 
-容器内**不支持也不允许热更新覆盖文件**：应用内「设置 → 更新与公告」在 Docker 模式只显示本节的升级命令提示，`api/update.php` 对 `prepare` / `apply` / `rollback` 一律返回 `403 docker_update_disabled`。原因是容器内手工覆盖的代码会在下次 `app` 启动时被 entrypoint 从镜像内 `/opt/nest-src` 重新同步覆盖，且静态资源由 `web` 容器共享同一 `nest_site` 卷提供。请一律在宿主机源码目录重建镜像更新。
+容器内**不支持也不允许热更新覆盖文件**：应用内「设置 → 更新与公告」在 Docker 模式只显示本节的升级命令提示（V0.49 起登录后更新弹窗在 Docker 模式同样只显示版本提示与宿主机更新命令，不显示「立即更新」按钮，关闭同样记入服务端弹窗关闭记忆），`api/update.php` 对 `prepare` / `apply` / `rollback` 一律返回 `403 docker_update_disabled`。原因是容器内手工覆盖的代码会在下次 `app` 启动时被 entrypoint 从镜像内 `/opt/nest-src` 重新同步覆盖，且静态资源由 `web` 容器共享同一 `nest_site` 卷提供。请一律在宿主机源码目录重建镜像更新。
 
 ```bash
 # 0) 进入包含 docker-compose.yml 的宿主机源码目录（同一终端会话需已按 §2 导出 MYSQL_ROOT_PASSWORD 与 MYSQL_PASSWORD）

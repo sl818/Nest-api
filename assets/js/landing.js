@@ -28,7 +28,7 @@
     return '<svg class="ico' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#' + id + '"/></svg>';
   }
 
-  var BRAND_LOGO = '<img class="brand-logo" src="assets/img/nest-logo.svg?v=20270101b" alt="">';
+  var BRAND_LOGO = '<img class="brand-logo" src="assets/img/nest-logo.svg?v=20270101c" alt="">';
   var BRAND_MARK = BRAND_LOGO;
 
   /* ---------- 页面结构（首屏：居中大标题 + 胶囊按钮 + 真实界面截图；演示数据均为虚构） ---------- */

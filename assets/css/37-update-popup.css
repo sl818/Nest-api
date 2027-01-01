@@ -1,0 +1,332 @@
+/* =========================================================
+   Nest台账 · 37-update-popup.css
+   登录后更新弹窗（#updatePopup.modal-update-popup）与分阶段进度条
+   设计语言：雾光台账 v2（浅色 + html[data-theme="dark"] 深色覆盖）
+   约束：不使用毛玻璃模糊、固定背景或常驻无限动画
+   ========================================================= */
+
+dialog.modal.modal-update-popup {
+  width: min(560px, calc(100vw - 32px));
+}
+dialog.modal.modal-update-popup[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.upd-pop-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 13px 28px 12px;
+}
+.upd-pop-block[hidden],
+.upd-pop-progress[hidden],
+.upd-pop-docker[hidden],
+.upd-pop-verblock [hidden] {
+  display: none !important;
+}
+
+/* ---------- 版本区 ---------- */
+.upd-pop-verblock {
+  padding: 12px 14px;
+  border: 1px solid var(--blue-line, var(--line));
+  border-left: 3px solid var(--teal);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.upd-pop-verrow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+.upd-pop-verlabel {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.upd-pop-verval {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: .01em;
+}
+.upd-pop-size {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.upd-pop-docker {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #E5C98A;
+  border-left: 3px solid var(--amber);
+  border-radius: 10px;
+  background: var(--amber-soft);
+  color: var(--amber-deep);
+  font-size: 12.5px;
+  line-height: 1.65;
+  word-break: break-word;
+}
+
+/* ---------- 公告区 ---------- */
+.upd-pop-annblock {
+  padding: 12px 14px;
+  border: 1px solid var(--blue-line);
+  border-left: 3px solid var(--blue);
+  border-radius: 12px;
+  background: var(--blue-soft);
+  color: var(--ink);
+}
+.upd-pop-annblock.upd-ann-level-info {
+  border-color: var(--blue-line);
+  border-left-color: var(--blue);
+  background: var(--blue-soft);
+}
+.upd-pop-annblock.upd-ann-level-warn {
+  border-color: #E5C98A;
+  border-left-color: var(--amber);
+  background: var(--amber-soft);
+}
+.upd-pop-annblock.upd-ann-level-critical {
+  border-color: var(--coral-line);
+  border-left-color: var(--coral);
+  background: var(--coral-soft);
+}
+.upd-pop-anntitle {
+  margin: 0 0 6px;
+  color: var(--blue-deep);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: .02em;
+}
+.upd-pop-annblock.upd-ann-level-warn .upd-pop-anntitle { color: var(--amber-deep); }
+.upd-pop-annblock.upd-ann-level-critical .upd-pop-anntitle { color: var(--coral-deep); }
+.upd-pop-anntext {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ---------- 阶段进度 ---------- */
+.upd-pop-progress {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.upd-pop-steps {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.upd-pop-step {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  transition: color .18s ease;
+}
+.upd-pop-step::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: calc(-50% + 8px);
+  right: calc(50% + 8px);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--line);
+  transition: background-color .18s ease;
+}
+.upd-pop-step:first-child::before {
+  display: none;
+}
+.upd-pop-stepdot {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--line-strong, var(--muted));
+  border-radius: 50%;
+  background: var(--surface);
+  box-sizing: border-box;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+.upd-pop-steptext {
+  display: block;
+  max-width: 100%;
+  word-break: break-word;
+}
+.upd-pop-step.is-active {
+  color: var(--teal);
+}
+.upd-pop-step.is-active .upd-pop-stepdot {
+  border-color: var(--teal);
+  background: var(--teal);
+  box-shadow: 0 0 0 3px rgba(28, 107, 102, .16);
+}
+.upd-pop-step.is-done {
+  color: var(--ink-2, var(--ink));
+}
+.upd-pop-step.is-done .upd-pop-stepdot {
+  border-color: var(--teal);
+  background: var(--teal);
+}
+.upd-pop-step.is-done + .upd-pop-step::before,
+.upd-pop-step.is-done::before {
+  background: var(--teal);
+}
+.upd-pop-status {
+  margin: 10px 0 0;
+  min-height: 18px;
+  color: var(--ink-2, var(--ink));
+  font-size: 12.5px;
+  line-height: 1.6;
+  word-break: break-word;
+}
+.upd-pop-error {
+  margin: 8px 0 0;
+  padding: 9px 11px;
+  border: 1px solid var(--coral-line);
+  border-left: 3px solid var(--coral);
+  border-radius: 9px;
+  background: var(--coral-soft);
+  color: var(--coral-deep);
+  font-size: 12.5px;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+/* ---------- 底部按钮 ---------- */
+.upd-pop-foot {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.upd-pop-foot .btn {
+  flex: none;
+  transition: color .18s ease, background-color .18s ease, border-color .18s ease, opacity .18s ease;
+}
+.upd-pop-foot .btn[hidden] {
+  display: none !important;
+}
+.upd-pop-foot .btn:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+/* ---------- 深色覆盖 ---------- */
+html[data-theme="dark"] .upd-pop-verblock {
+  background: #16202B;
+  border-color: var(--line);
+  border-left-color: var(--teal);
+}
+html[data-theme="dark"] .upd-pop-verlabel,
+html[data-theme="dark"] .upd-pop-size {
+  color: var(--muted);
+}
+html[data-theme="dark"] .upd-pop-verval {
+  color: var(--ink);
+}
+html[data-theme="dark"] .upd-pop-docker {
+  background: rgba(217, 168, 74, .14);
+  border-color: rgba(217, 168, 74, .38);
+  border-left-color: var(--amber);
+  color: #E8C176;
+}
+html[data-theme="dark"] .upd-pop-annblock {
+  background: rgba(111, 148, 240, .16);
+  border-color: rgba(111, 148, 240, .32);
+  border-left-color: var(--blue);
+  color: var(--ink);
+}
+html[data-theme="dark"] .upd-pop-annblock.upd-ann-level-info {
+  background: rgba(111, 148, 240, .16);
+  border-color: rgba(111, 148, 240, .32);
+  border-left-color: var(--blue);
+}
+html[data-theme="dark"] .upd-pop-annblock.upd-ann-level-info .upd-pop-anntitle { color: #A3BCF7; }
+html[data-theme="dark"] .upd-pop-annblock.upd-ann-level-warn {
+  background: rgba(217, 168, 74, .16);
+  border-color: rgba(217, 168, 74, .38);
+  border-left-color: var(--amber);
+}
+html[data-theme="dark"] .upd-pop-annblock.upd-ann-level-warn .upd-pop-anntitle { color: #E8C176; }
+html[data-theme="dark"] .upd-pop-annblock.upd-ann-level-critical {
+  background: rgba(230, 135, 111, .15);
+  border-color: rgba(230, 135, 111, .32);
+  border-left-color: var(--coral);
+}
+html[data-theme="dark"] .upd-pop-annblock.upd-ann-level-critical .upd-pop-anntitle { color: #F1A792; }
+html[data-theme="dark"] .upd-pop-anntext {
+  color: var(--ink);
+}
+html[data-theme="dark"] .upd-pop-progress {
+  background: #16202B;
+  border-color: var(--line);
+}
+html[data-theme="dark"] .upd-pop-status {
+  color: var(--text);
+}
+html[data-theme="dark"] .upd-pop-error {
+  background: rgba(230, 135, 111, .15);
+  border-color: rgba(230, 135, 111, .32);
+  border-left-color: var(--coral);
+  color: #F1A792;
+}
+
+/* ---------- 响应式与减弱动效 ---------- */
+@media (max-width: 640px) {
+  .upd-pop-body {
+    padding: 12px 18px 10px;
+  }
+  .upd-pop-verrow {
+    gap: 6px 8px;
+  }
+  .upd-pop-verval {
+    font-size: 18px;
+  }
+  .upd-pop-step {
+    font-size: 11px;
+  }
+  .upd-pop-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .upd-pop-foot .foot-hint {
+    margin-right: 0;
+  }
+  .upd-pop-foot .btn {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .upd-pop-step,
+  .upd-pop-step::before,
+  .upd-pop-stepdot,
+  .upd-pop-foot .btn {
+    transition: none !important;
+  }
+}

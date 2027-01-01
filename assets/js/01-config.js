@@ -9,9 +9,9 @@
      ======================================================= */
   const STORAGE_KEY = 'model-ledger:v1';
   /* 展示版本号（V主.次）：显示在「设置」页，用于确认更新包是否已正确部署（防漏传）。
-  // 当前 V0.48（jsDelivr 双源更新与多源包下载回退：内置清单 jsDelivr 优先 GitHub raw 备选、包多候选下载核哈希回退、双仓发布分发；V0.47 起提供热更新与公告、Ed25519 验签）。
+  // 当前 V0.49（jsDelivr 双源更新与多源包下载回退：内置清单 jsDelivr 优先 GitHub raw 备选、包多候选下载核哈希回退、双仓发布分发；V0.47 起提供热更新与公告、Ed25519 验签）。
      资源缓存刷新仍使用 index.html 中的 ?v=YYYYMMDDx 版本串，两者独立维护。 */
-  const APP_VERSION = 'V0.48';
+  const APP_VERSION = 'V0.49';
   /* 统一为 7 种状态：待测、待使用、使用中、已用完、已放弃、已过期、待充值；后三种终态置灰 */
   const STATUS = {
     testing:   { label: '待测' },

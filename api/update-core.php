@@ -23,6 +23,8 @@ const NEST_UPD_CACHE_TTL = 900;
 const NEST_UPD_CHECK_COOLDOWN = 30;
 /* app_state 键（长 15 字符，符合 VARCHAR(64)）：值为主 JSON 映射 { 公告id: 关闭时间戳 } */
 const NEST_UPD_DISMISS_STATE_KEY = 'upd.ann.dismiss';
+/* app_state 键（长 17 字符，符合 VARCHAR(64)）：登录后更新弹窗关闭记忆，值 JSON { version, annId, ts } */
+const NEST_UPD_POPUP_DISMISS_KEY = 'upd.popup.dismiss';
 const NEST_UPD_PACKAGE_MAX_BYTES = 16777216;
 const NEST_UPD_ZIP_MAX_ENTRIES = 2000;
 const NEST_UPD_ZIP_MAX_ENTRY_BYTES = 33554432;
@@ -853,6 +855,60 @@ function nest_upd_dismiss_id($pdo, $id)
             return false;
         }
         nest_state_set($pdo, NEST_UPD_DISMISS_STATE_KEY, $json);
+        return true;
+    } catch (Throwable $e) {
+        return false;
+    }
+}
+
+/**
+ * 读取登录后更新弹窗关闭记忆：固定返回 ['version' => string|null, 'annId' => string|null]。
+ * 只认合法版本（V主.次，≤16）与合法公告 id（[A-Za-z0-9._-]{1,64}）；容错解析失败返回 null 字段。
+ */
+function nest_upd_popup_dismiss_get($pdo)
+{
+    $out = ['version' => null, 'annId' => null];
+    try {
+        $raw = nest_state_get($pdo, NEST_UPD_POPUP_DISMISS_KEY, '');
+        $data = is_string($raw) ? json_decode($raw, true) : null;
+        if (!is_array($data)) {
+            return $out;
+        }
+        if (isset($data['version']) && is_string($data['version'])
+            && strlen($data['version']) <= 16 && preg_match('/^V\d+\.\d+$/', $data['version']) === 1) {
+            $out['version'] = $data['version'];
+        }
+        if (isset($data['annId']) && is_string($data['annId'])
+            && preg_match('/^[A-Za-z0-9._-]{1,64}$/', $data['annId']) === 1) {
+            $out['annId'] = $data['annId'];
+        }
+    } catch (Throwable $e) {
+        return ['version' => null, 'annId' => null];
+    }
+    return $out;
+}
+
+/**
+ * 记录登录后更新弹窗关闭记忆（幂等覆盖）：$version / $annId 允许空串（表示本次未展示该项）。
+ * 参数非法或写库失败返回 false。
+ */
+function nest_upd_popup_dismiss_set($pdo, $version, $annId)
+{
+    try {
+        if (!is_string($version) || !is_string($annId)) {
+            return false;
+        }
+        if ($version !== '' && (strlen($version) > 16 || preg_match('/^V\d+\.\d+$/', $version) !== 1)) {
+            return false;
+        }
+        if ($annId !== '' && preg_match('/^[A-Za-z0-9._-]{1,64}$/', $annId) !== 1) {
+            return false;
+        }
+        $json = json_encode(['version' => $version, 'annId' => $annId, 'ts' => time()], JSON_UNESCAPED_SLASHES);
+        if (!is_string($json)) {
+            return false;
+        }
+        nest_state_set($pdo, NEST_UPD_POPUP_DISMISS_KEY, $json);
         return true;
     } catch (Throwable $e) {
         return false;
