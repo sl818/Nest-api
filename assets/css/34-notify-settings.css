@@ -1,0 +1,590 @@
+/* =========================================================
+   Nest台账 · 34-notify-settings.css
+   设置页「到期通知」模块（全部选择器限定在 #notifyZone 作用域内）
+   浅色 / 深色双主题、桌面多列 / ≤720px 单列、390 无横向溢出
+   ========================================================= */
+
+#notifyZone {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+#notifyZone *,
+#notifyZone *::before,
+#notifyZone *::after { box-sizing: border-box; }
+#notifyZone > * { min-width: 0; }
+#notifyZone [hidden] { display: none !important; }
+
+#notifyZone .ntf-intro { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+#notifyZone .ntf-intro h2 {
+  margin: 0;
+  color: var(--ink, #1A1C1E);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -.015em;
+}
+#notifyZone .ntf-intro p {
+  margin: 0;
+  color: var(--muted, #5E6A77);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+/* ---------- 卡内通用 ---------- */
+#notifyZone .ntf-panel {
+  background: var(--surface, #FFFFFF);
+  border: 1px solid var(--line, #DCE4ED);
+  border-radius: 18px;
+  padding: 20px;
+  min-width: 0;
+  box-shadow: 0 1px 2px rgba(22, 32, 45, .07), 0 14px 28px -22px rgba(36, 78, 120, .45);
+}
+#notifyZone .ntf-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted, #5E6A77);
+  line-height: 1.5;
+}
+#notifyZone .ntf-mono { font-family: var(--font-mono, Consolas, monospace); }
+
+#notifyZone .ntf-ctl {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line, #DCE4ED);
+  border-radius: 10px;
+  background: var(--surface-2, #F7F9FC);
+  color: var(--ink, #1A1C1E);
+  font-size: 13px;
+  font-family: inherit;
+  line-height: 1.4;
+}
+#notifyZone input.ntf-ctl[readonly] {
+  color: var(--muted, #5E6A77);
+  font-size: 12px;
+}
+#notifyZone .ntf-ctl:hover { border-color: var(--line-strong, #C4D0DC); }
+#notifyZone .ntf-ctl:focus,
+#notifyZone .ntf-ctl:focus-visible {
+  outline: none;
+  border-color: var(--teal, #1C6B66);
+  box-shadow: 0 0 0 3px rgba(28, 107, 102, .14);
+}
+#notifyZone select.ntf-ctl { appearance: auto; }
+
+#notifyZone .ntf-fld { display: grid; gap: 5px; min-width: 0; }
+#notifyZone .ntf-btn-row,
+#notifyZone .ntf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+#notifyZone .ntf-actions { margin-top: 12px; }
+#notifyZone .ntf-btn {
+  min-height: 40px;
+  height: auto;
+  padding: 8px 16px;
+  line-height: 1.3;
+  white-space: normal;
+  text-align: center;
+}
+#notifyZone .ntf-btn:disabled { opacity: .6; cursor: not-allowed; }
+
+/* ---------- 提醒规则卡 ---------- */
+#notifyZone .ntf-rule-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, .8fr) minmax(0, .9fr);
+  gap: 16px;
+  align-items: start;
+  margin-top: 4px;
+}
+#notifyZone .ntf-rule-block { min-width: 0; }
+#notifyZone .ntf-checks { display: flex; flex-wrap: wrap; gap: 8px; }
+#notifyZone .ntf-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line, #DCE4ED);
+  border-radius: 11px;
+  background: var(--surface-2, #F7F9FC);
+  color: var(--ink-2, #27313B);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#notifyZone .ntf-cb {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--teal, #1C6B66);
+}
+#notifyZone .ntf-hint {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--amber-soft, #FBF1DA);
+  color: var(--amber-deep, #8A5E12);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+/* ---------- 渠道子卡 ---------- */
+#notifyZone .ntf-ch-list { display: grid; gap: 12px; margin-top: 4px; }
+#notifyZone .ntf-ch {
+  min-width: 0;
+  padding: 15px 16px 14px;
+  border: 1px solid var(--line, #DCE4ED);
+  border-radius: 14px;
+  background: var(--surface-2, #F7F9FC);
+  transition: border-color .16s, background .16s;
+}
+#notifyZone .ntf-ch-top { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+#notifyZone .ntf-ch-title { flex: 1; min-width: 0; }
+#notifyZone .ntf-ch-title h3 {
+  margin: 0;
+  color: var(--ink, #1A1C1E);
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+#notifyZone .ntf-ch-title p {
+  margin: 4px 0 0;
+  color: var(--muted, #5E6A77);
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+#notifyZone .ntf-ch-body {
+  display: grid;
+  gap: 11px;
+  min-width: 0;
+  margin-top: 13px;
+  padding-top: 13px;
+  border-top: 1px dashed var(--line, #DCE4ED);
+}
+#notifyZone .ntf-warn {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--amber-soft, #FBF1DA);
+  color: var(--amber-deep, #8A5E12);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+/* 开关：按钮本身 52×44 点击区，轨道与滑块用伪元素绘制 */
+#notifyZone .ntf-switch {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#notifyZone .ntf-switch::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 8px;
+  height: 28px;
+  border-radius: 999px;
+  background: #C9D4E0;
+  transition: background .18s;
+}
+#notifyZone .ntf-switch::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 11px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(10, 20, 30, .28);
+  transition: transform .18s cubic-bezier(.2, .7, .2, 1);
+}
+#notifyZone .ntf-switch[aria-checked="true"]::before { background: var(--teal, #1C6B66); }
+#notifyZone .ntf-switch[aria-checked="true"]::after { transform: translateX(22px); }
+#notifyZone .ntf-switch:focus-visible { outline: 2px solid var(--teal, #1C6B66); outline-offset: 2px; border-radius: 999px; }
+#notifyZone .ntf-switch:disabled { opacity: .6; cursor: progress; }
+
+/* 密码框与眼睛 */
+#notifyZone .ntf-pw-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+}
+#notifyZone .ntf-pw-wrap .ntf-ctl { padding-right: 64px; }
+#notifyZone .ntf-eye {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: 44px;
+  min-height: 40px;
+  height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted, #5E6A77);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#notifyZone .ntf-eye:hover { background: var(--surface-3, #EEF3F8); color: var(--ink, #1A1C1E); }
+#notifyZone .ntf-eye:focus-visible { outline: 2px solid var(--teal, #1C6B66); outline-offset: 1px; }
+
+#notifyZone .ntf-status-line {
+  font-size: 12px;
+  color: var(--muted, #5E6A77);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* 邮箱表单 */
+#notifyZone .ntf-mail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+#notifyZone .ntf-mail-grid .span2 { grid-column: span 2; }
+
+#notifyZone details.ntf-examples {
+  min-width: 0;
+  border: 1px solid var(--line, #DCE4ED);
+  border-radius: 10px;
+  background: var(--surface, #FFFFFF);
+  font-size: 12px;
+  color: var(--muted, #5E6A77);
+}
+#notifyZone details.ntf-examples summary {
+  padding: 9px 12px;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--ink-2, #27313B);
+  line-height: 1.5;
+}
+#notifyZone details.ntf-examples .ntf-examples-body { padding: 0 12px 10px; min-width: 0; }
+#notifyZone details.ntf-examples p {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 深色覆盖 ---------- */
+html[data-theme="dark"] #notifyZone .ntf-panel {
+  background: var(--surface, #161E29);
+  border-color: var(--line, #26323F);
+  box-shadow: none;
+}
+html[data-theme="dark"] #notifyZone .ntf-ch { background: #131B25; border-color: #222E3C; }
+html[data-theme="dark"] #notifyZone .ntf-check { background: #131B25; border-color: #222E3C; color: #D9E1EA; }
+html[data-theme="dark"] #notifyZone .ntf-ctl { background: #131B25; border-color: #26323F; color: #E8EDF4; }
+html[data-theme="dark"] #notifyZone .ntf-ctl:hover { border-color: #3A4A5C; }
+html[data-theme="dark"] #notifyZone .ntf-ctl:focus,
+html[data-theme="dark"] #notifyZone .ntf-ctl:focus-visible { border-color: var(--teal, #46AA9D); box-shadow: 0 0 0 3px rgba(70, 170, 157, .18); }
+html[data-theme="dark"] #notifyZone .ntf-switch::before { background: #334050; }
+html[data-theme="dark"] #notifyZone .ntf-switch[aria-checked="true"]::before { background: var(--teal, #46AA9D); }
+html[data-theme="dark"] #notifyZone .ntf-switch::after { background: #FFFFFF; }
+html[data-theme="dark"] #notifyZone .ntf-hint { background: rgba(217, 168, 74, .16); color: #E8C176; }
+html[data-theme="dark"] #notifyZone .ntf-warn { background: rgba(217, 168, 74, .16); color: #E8C176; }
+html[data-theme="dark"] #notifyZone .ntf-eye:hover { background: #212C3A; color: #E8EDF4; }
+html[data-theme="dark"] #notifyZone details.ntf-examples { background: #131B25; border-color: #222E3C; }
+html[data-theme="dark"] #notifyZone .ntf-intro h2,
+html[data-theme="dark"] #notifyZone .ntf-ch-title h3 { color: var(--ink, #F2F5F9); }
+html[data-theme="dark"] #notifyZone .ntf-intro p,
+html[data-theme="dark"] #notifyZone .ntf-ch-title p,
+html[data-theme="dark"] #notifyZone .ntf-label,
+html[data-theme="dark"] #notifyZone .ntf-status-line { color: var(--muted, #8D99AA); }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1080px) {
+  #notifyZone .ntf-rule-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #notifyZone .ntf-rule-grid .ntf-rule-block:first-child { grid-column: span 2; }
+}
+@media (max-width: 960px) {
+  #notifyZone .ntf-mail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #notifyZone .ntf-mail-grid .span2 { grid-column: span 2; }
+}
+@media (max-width: 720px) {
+  #notifyZone .ntf-rule-grid { grid-template-columns: 1fr; }
+  #notifyZone .ntf-rule-grid .ntf-rule-block:first-child { grid-column: auto; }
+  #notifyZone .ntf-mail-grid { grid-template-columns: 1fr; }
+  #notifyZone .ntf-mail-grid .span2 { grid-column: auto; }
+  #notifyZone .ntf-ch-top { gap: 10px; }
+  #notifyZone .ntf-panel { padding: 16px 14px; }
+  #notifyZone .ntf-ch { padding: 14px 12px; }
+  #notifyZone .ntf-btn { flex: 1 1 auto; }
+}
+@media (max-width: 420px) {
+  #notifyZone .ntf-panel { padding: 14px 12px; border-radius: 16px; }
+  #notifyZone .ntf-intro h2 { font-size: 17px; }
+}
+
+/* ---------- 减少动态 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  #notifyZone *,
+  #notifyZone *::before,
+  #notifyZone *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ---------- ICS 订阅说明与 Nginx 规则（N2） ---------- */
+#notifyZone .ntf-ics-help {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--line, #DCE4ED);
+  border-radius: 12px;
+  background: var(--canvas, #F4F6F9);
+  min-width: 0;
+}
+#notifyZone .ntf-ics-note {
+  margin: 6px 0;
+  color: var(--muted, #5E6A77);
+  font-size: 12.5px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+#notifyZone .ntf-ics-code {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line, #DCE4ED);
+  border-radius: 8px;
+  background: var(--surface, #FFFFFF);
+  color: var(--ink-2, #27313B);
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+}
+#notifyZone .ntf-ics-help .ntf-btn {
+  min-height: 40px;
+}
+html[data-theme="dark"] #notifyZone .ntf-ics-help {
+  background: rgba(255, 255, 255, .03);
+  border-color: #222E3C;
+}
+html[data-theme="dark"] #notifyZone .ntf-ics-note {
+  color: var(--muted, #8D99AA);
+}
+html[data-theme="dark"] #notifyZone .ntf-ics-code {
+  background: #131B25;
+  border-color: #26323F;
+  color: #E8EDF4;
+}
+
+/* ---------- 自动触发 / 最近发送（N3） ---------- */
+#notifyZone .ntf-auto-desc {
+  margin: 6px 0 0;
+  color: var(--muted, #5E6A77);
+  font-size: 12.5px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+#notifyZone .ntf-auto-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+  min-width: 0;
+}
+#notifyZone .ntf-auto-block {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line, #DCE4ED);
+  border-radius: 12px;
+  background: var(--canvas, #F4F6F9);
+}
+#notifyZone .ntf-auto-title {
+  margin: 0;
+  color: var(--ink, #1A1C1E);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#notifyZone input.ntf-mono { font-family: var(--font-mono, monospace); }
+#notifyZone .ntf-auto-panel input.ntf-ctl,
+#notifyZone .ntf-logs-panel input.ntf-ctl {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  box-sizing: border-box;
+}
+#notifyZone .ntf-auto-panel .ntf-btn,
+#notifyZone .ntf-logs-panel .ntf-btn {
+  min-height: 40px;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+#notifyZone .ntf-auto-panel .ntf-btn-row { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+#notifyZone .ntf-steps {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--muted, #5E6A77);
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+#notifyZone .ntf-steps li { margin: 4px 0; word-break: break-word; overflow-wrap: anywhere; }
+#notifyZone .ntf-note {
+  margin: 0;
+  color: var(--muted, #5E6A77);
+  font-size: 11.5px;
+  line-height: 1.65;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+#notifyZone .ntf-last-status {
+  margin-top: 8px;
+  color: var(--muted, #5E6A77);
+  font-size: 12.5px;
+  line-height: 1.6;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+#notifyZone .ntf-last-status.is-ok { color: var(--teal, #1C6B66); }
+#notifyZone .ntf-last-status.is-fail { color: var(--coral, #D5644A); }
+#notifyZone .ntf-logs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+#notifyZone .ntf-logs-head h2 {
+  margin: 0;
+  color: var(--ink, #1A1C1E);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+#notifyZone .ntf-logs-list { margin-top: 10px; min-width: 0; }
+#notifyZone .ntf-empty {
+  margin: 0;
+  color: var(--muted, #5E6A77);
+  font-size: 12.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+#notifyZone .ntf-log-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--line, #DCE4ED);
+  color: var(--ink-2, #27313B);
+  font-size: 12px;
+  line-height: 1.5;
+}
+#notifyZone .ntf-log-row:last-child { border-bottom: 0; }
+#notifyZone .ntf-log-row > span { min-width: 0; max-width: 100%; }
+#notifyZone .ntf-log-time {
+  font-family: var(--font-mono, monospace);
+  color: var(--muted, #5E6A77);
+  font-size: 11.5px;
+}
+#notifyZone .ntf-log-ch { font-weight: 700; color: var(--ink, #1A1C1E); }
+#notifyZone .ntf-log-kind { color: var(--muted, #5E6A77); }
+#notifyZone .ntf-log-name {
+  font-weight: 600;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+#notifyZone .ntf-log-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+#notifyZone .ntf-log-badge.is-ok { background: #E2F6E8; color: var(--teal, #1C6B66); }
+#notifyZone .ntf-log-badge.is-fail { background: #FDE7E7; color: var(--coral, #D5644A); }
+#notifyZone .ntf-log-msg {
+  flex: 1 1 220px;
+  color: var(--muted, #5E6A77);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+html[data-theme="dark"] #notifyZone .ntf-auto-panel,
+html[data-theme="dark"] #notifyZone .ntf-logs-panel {
+  background: var(--surface, #161E29);
+  border-color: var(--line, #26323F);
+  box-shadow: none;
+}
+html[data-theme="dark"] #notifyZone .ntf-auto-block { background: #131B25; border-color: #222E3C; }
+html[data-theme="dark"] #notifyZone .ntf-auto-title,
+html[data-theme="dark"] #notifyZone .ntf-logs-head h2,
+html[data-theme="dark"] #notifyZone .ntf-log-ch { color: var(--ink, #F2F5F9); }
+html[data-theme="dark"] #notifyZone .ntf-auto-desc,
+html[data-theme="dark"] #notifyZone .ntf-steps,
+html[data-theme="dark"] #notifyZone .ntf-note,
+html[data-theme="dark"] #notifyZone .ntf-empty,
+html[data-theme="dark"] #notifyZone .ntf-last-status,
+html[data-theme="dark"] #notifyZone .ntf-log-time,
+html[data-theme="dark"] #notifyZone .ntf-log-kind,
+html[data-theme="dark"] #notifyZone .ntf-log-msg { color: var(--muted, #8D99AA); }
+html[data-theme="dark"] #notifyZone .ntf-last-status.is-ok { color: var(--teal, #46AA9D); }
+html[data-theme="dark"] #notifyZone .ntf-last-status.is-fail { color: var(--coral, #E08A76); }
+html[data-theme="dark"] #notifyZone .ntf-log-row { border-bottom-color: #222E3C; color: #D9E1EA; }
+html[data-theme="dark"] #notifyZone .ntf-log-badge.is-ok { background: rgba(70, 170, 157, .18); color: #6FD3C4; }
+html[data-theme="dark"] #notifyZone .ntf-log-badge.is-fail { background: rgba(213, 100, 74, .2); color: #F09B87; }
+
+@media (max-width: 960px) {
+  #notifyZone .ntf-auto-grid { grid-template-columns: 1fr; }
+}
+#notifyZone .ntf-auto-warn {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--amber-soft, #FBF1DA);
+  color: var(--amber-deep, #8A5E12);
+  font-size: 11.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+html[data-theme="dark"] #notifyZone .ntf-auto-warn {
+  background: rgba(217, 168, 74, .16);
+  color: #E8C176;
+}

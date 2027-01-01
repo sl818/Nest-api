@@ -1,0 +1,18 @@
+/* =========================================================
+   Nest-API · 30-landing-spotlight.css
+   官网收尾 CTA 卡片：聚光灯卡片（Spotlight card）
+   --spot-x / --spot-y / --spot-size / --spot-intensity / --spot-color 均由脚本或本文件设置。
+   光在卡片背景（含 ::before 装饰层）上方、内容下方；脚本未执行 / 出错时不产生任何隐藏。
+   ========================================================= */
+
+.login-gate.is-landing .spotlight{isolation:isolate}
+.login-gate.is-landing .spotlight > .spotlight-glow{
+  position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;
+  opacity:0;
+  background:radial-gradient(circle calc(var(--spot-size, 260px) / 2) at var(--spot-x, 50%) var(--spot-y, 50%), var(--spot-color, #FFFFFF), transparent);
+}
+.login-gate.is-landing .spotlight.is-lit > .spotlight-glow{opacity:var(--spot-intensity, .24)}
+
+/* 浅色卡片用主题深青当光色（白色在白卡上看不见）；深色卡片用白色光 */
+.login-gate.is-landing .cta-card{--spot-color:#1C6B66}
+html[data-theme="dark"] .login-gate.is-landing .cta-card{--spot-color:#FFFFFF}

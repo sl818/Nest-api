@@ -1,0 +1,33 @@
+/* =========================================================
+   Nest-API · 31-landing-beam.css
+   官网收尾 CTA 卡片：流光边框（Border beam，纯 CSS，无脚本）
+   卡片内贴边一层画着锥形渐变的方块（2 倍宽正方形），用遮罩只露出边上一圈；
+   方块匀速旋转（默认 4000ms 一圈），露出来的光段沿边框跑。
+   光在卡片背景（含 ::before 装饰层）与聚光灯层之上、内容之下；脚本未执行 / 出错时内容照常可见。
+   减少动态：不转，光停在边框一段静止渐变。
+   ========================================================= */
+
+.login-gate.is-landing .cta-card{
+  --beam-duration:4000ms;
+  --beam-width:2px;
+  --beam-tail:#6E8FE8;   /* 尾：品牌雾蓝 */
+  --beam-color:#3FD0BD;  /* 最亮的一端：品牌青绿提亮 */
+}
+
+.login-gate.is-landing .cta-card > .beam{
+  position:absolute;inset:0;z-index:1;overflow:hidden;
+  padding:var(--beam-width);border-radius:inherit;pointer-events:none;
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.login-gate.is-landing .cta-card > .beam > i{
+  position:absolute;left:50%;top:50%;width:200%;aspect-ratio:1;
+  background:conic-gradient(transparent 0 62%, var(--beam-tail) 84%, var(--beam-color) 99%, transparent);
+  translate:-50% -50%;
+  animation:cta-beam-turn var(--beam-duration) linear infinite;
+}
+@keyframes cta-beam-turn{to{rotate:1turn}}
+@media (prefers-reduced-motion:reduce){
+  .login-gate.is-landing .cta-card > .beam > i{animation:none}
+}

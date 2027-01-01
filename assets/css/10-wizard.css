@@ -1,0 +1,83 @@
+/* =========================================================
+   Nest台账 · 10-wizard.css
+   记录弹窗分步向导：步骤条、步骤区块、上一步 / 下一步（v2 配色 + 深色）
+   ========================================================= */
+
+/* ---------- 步骤条 ---------- */
+.wizard-steps { display: flex; align-items: stretch; gap: 6px; margin: 0 0 14px; padding: 0 0 2px; }
+.wizard-step-tab {
+  flex: 1 1 0; display: flex; align-items: center; gap: 8px; min-width: 0; height: 40px; padding: 0 10px;
+  border: 1px solid var(--line); border-radius: 11px; background: var(--surface-2); color: var(--muted);
+  font: inherit; font-size: 12px; font-weight: 600; line-height: 1.2; text-align: left; cursor: pointer;
+  transition: border-color .16s, background .16s, color .16s, box-shadow .16s;
+  -webkit-tap-highlight-color: transparent;
+}
+.wizard-step-tab:hover { border-color: var(--line-strong); color: var(--ink); }
+.wizard-step-tab .ws-no {
+  flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--surface-3); color: var(--muted); font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; line-height: 1;
+  transition: background .16s, color .16s;
+}
+.wizard-step-tab .ws-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.wizard-step-tab.is-done { border-color: var(--teal-soft); background: var(--teal-tint); color: var(--text-2); }
+.wizard-step-tab.is-done .ws-no { background: var(--teal); color: #FFFFFF; }
+.wizard-step-tab.is-current { border-color: var(--teal); background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--teal) inset; }
+.wizard-step-tab.is-current .ws-no { background: var(--teal); color: #FFFFFF; }
+.wizard-step-tab:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+/* ---------- 步骤内容 ---------- */
+.wizard-step[hidden] { display: none !important; }
+.wizard-step-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; margin: 0 0 12px; }
+.wizard-step-head h3 { margin: 0; color: var(--ink); font-size: 14px; font-weight: 800; line-height: 1.4; }
+.wizard-step-head p { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.55; }
+.wizard-step .field { margin-bottom: 0; }
+.wizard-step > .form-grid + .form-grid { margin-top: 15px; }
+.wizard-step .form-divider { display: none; }
+
+/* ---------- 底部按钮 ---------- */
+#wizardPrevBtn { min-width: 82px; }
+#wizardNextBtn { min-width: 82px; }
+#wizardPrevBtn[hidden], #wizardNextBtn[hidden], #saveRecordBtn[hidden] { display: none !important; }
+
+@media (max-width: 640px) {
+  .wizard-steps { gap: 4px; }
+  .wizard-step-tab { flex-direction: column; justify-content: center; gap: 2px; height: 50px; padding: 4px 2px; border-radius: 10px; text-align: center; }
+  .wizard-step-tab .ws-no { width: 18px; height: 18px; font-size: 10px; }
+  .wizard-step-tab .ws-name { font-size: 10.5px; max-width: 100%; }
+  .wizard-step-head p { display: none; }
+}
+
+/* ---------- 历史充值记录编辑（第 3 步，中转站） ---------- */
+.recharge-list { display: grid; gap: 7px; }
+.recharge-empty {
+  margin: 0; padding: 11px 12px; border: 1px dashed var(--line); border-radius: 11px;
+  background: var(--surface-2); color: var(--faint); font-size: 12px; line-height: 1.5;
+}
+.recharge-item {
+  display: grid; grid-template-columns: 142px minmax(0, 1fr) minmax(0, 1.1fr) 34px; gap: 7px; align-items: center;
+  padding: 7px; border: 1px solid var(--line-soft); border-radius: 12px; background: var(--surface);
+}
+.recharge-item .input { height: 38px; border-radius: 9px; font-size: 12.5px; }
+.recharge-item .recharge-date { padding-right: 8px; font-size: 12px; }
+.recharge-item .money-field .input { padding-left: 28px; font-size: 13px; }
+.recharge-item .money-prefix { left: 11px; font-size: 13px; }
+.recharge-item .recharge-del { width: 34px; height: 34px; border-radius: 9px; color: var(--muted); }
+.recharge-item .recharge-del:hover { background: var(--coral-soft); color: var(--coral-deep); }
+.recharge-item.has-error { border-color: var(--danger); }
+.recharge-add { margin-top: 8px; height: 36px; padding: 0 13px; border-radius: 10px; font-size: 12px; }
+.recharge-add svg { width: 14px; height: 14px; }
+#rechargeField .field-aside strong { color: var(--amber-deep); font-variant-numeric: tabular-nums; }
+
+html[data-theme="dark"] .wizard-step-tab { background: var(--surface-2); border-color: var(--line); }
+html[data-theme="dark"] .wizard-step-tab.is-done { border-color: rgba(70, 170, 157, .32); background: rgba(70, 170, 157, .1); }
+html[data-theme="dark"] .wizard-step-tab.is-current { border-color: var(--teal); background: var(--surface-3); }
+html[data-theme="dark"] .wizard-step-tab.is-current .ws-no, html[data-theme="dark"] .wizard-step-tab.is-done .ws-no { background: var(--teal); color: #0B1418; }
+html[data-theme="dark"] .recharge-item { background: var(--surface-2); border-color: var(--line-soft); }
+
+@media (max-width: 640px) {
+  .recharge-item { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr) 34px; }
+  .recharge-item .recharge-date { grid-column: 1; grid-row: 1; }
+  .recharge-item .recharge-amount { grid-column: 2; grid-row: 1; }
+  .recharge-item .recharge-del { grid-column: 3; grid-row: 1; }
+  .recharge-item .recharge-note { grid-column: 1 / 3; grid-row: 2; }
+}

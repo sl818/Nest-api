@@ -1,0 +1,93 @@
+/* =========================================================
+   Nest-API · 22-landing-demo.css
+   落地页卡片 / 详情 / 用量弹窗共享补充样式（.of-err / .of-detail-tools / .model-icon / .mi-*）
+   及隐藏 backing 区（#lpLegacyDock，供「六种计费形态」粘性叙事同步卡片与弹窗）的布局样式。
+   卡片、详情与弹窗主体复用应用样式（03-cards / 11-detail / 18-relay-type / 21-official-usage）。
+   ========================================================= */
+
+.login-gate.is-landing .section.lp-demo{
+  display:flex; flex-direction:column; justify-content:center;
+  min-height:var(--lp-screen);
+  /* 底部留白大于顶部：整组内容（标题 + 卡片）略向上提，标题不再压在卡片上 */
+  padding-block:64px 168px;
+  background:var(--lp-section-grad); border-top:0;
+}
+/* 第五屏（中转站三种付费方式）卡片比官方屏矮 104px：底部留白补足，保证两屏标题与卡片起点对齐 */
+.login-gate.is-landing .section.lp-relay{padding-block:64px 272px;}
+html[data-theme="dark"] .login-gate.is-landing .section.lp-demo{background:#101822}
+.login-gate.is-landing .lp-demo .wrap{max-width:1360px;padding-left:24px;padding-right:24px;width:100%}
+.login-gate.is-landing .lp-demo-head{max-width:860px;margin:0 auto 48px;text-align:center}
+.login-gate.is-landing .lp-demo-head h2{
+  color:var(--ink);font-size:clamp(34px,4.6vw,56px);font-weight:800;
+  letter-spacing:-.03em;line-height:1.1;text-wrap:balance;
+  word-break:keep-all;overflow-wrap:anywhere;
+}
+.login-gate.is-landing .lp-demo-lead{
+  margin:14px auto 0;max-width:840px;color:var(--muted);
+  font-size:clamp(16px,1.5vw,19px);line-height:1.6;text-wrap:pretty;
+}
+.login-gate.is-landing .lp-demo-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch;
+  max-width:1296px;margin:0 auto;width:100%;
+}
+.login-gate.is-landing .lp-demo-grid .record-card{min-width:0;height:100%;cursor:pointer}
+.login-gate.is-landing .lp-demo-note{
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;
+  margin:22px auto 0;color:var(--faint);font-size:12.5px;line-height:1.5;text-align:center;
+}
+.login-gate.is-landing .lp-demo-reset{
+  display:inline-flex;align-items:center;height:30px;padding:0 12px;
+  border:1px solid var(--line);border-radius:999px;background:var(--surface);
+  color:var(--ink-2);font-size:12px;font-weight:600;line-height:1;
+  transition:border-color .16s,color .16s,background .16s;
+}
+.login-gate.is-landing .lp-demo-reset:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-tint)}
+html[data-theme="dark"] .login-gate.is-landing .lp-demo-reset{background:var(--surface-2)}
+
+/* ---------- 落地页作用域内还原应用卡片排版（landing 对 p / .ico 的全局重置） ---------- */
+.login-gate.is-landing .lp-demo .record-card p{margin:0}
+.login-gate.is-landing .lp-demo .record-card .nsub{margin-top:3px}
+.login-gate.is-landing .lp-demo .record-card .of-usage-meta{margin:5px 0 0}
+.login-gate.is-landing .lp-demo .record-card .of-usage-foot{margin:3px 0 0}
+.login-gate.is-landing .lp-demo .record-card .of-usage-empty{margin-top:8px}
+.login-gate.is-landing .lp-demo .record-card .of-win-top{margin:0}
+.login-gate.is-landing .lp-demo .record-card .ico{flex:none}
+
+/* ---------- 应用样式里尚未包含的少量细节（来自 V2 预览页） ---------- */
+.of-err{margin:8px 0 0;color:var(--coral-deep);font-size:11px;font-weight:600;line-height:1.5}
+.of-detail-tools{display:inline-flex;align-items:center;gap:6px;flex:none}
+.detail-card-title .of-detail-tools small{margin-right:2px}
+.modal-detail .detail-head .modal-close{flex:none}
+.model-icon{flex:none;display:block}
+.mi-claude{color:#C15F3C}
+.mi-openai{color:#0F8F72}
+.mi-gemini{color:#3B78E7}
+.mi-cursor{color:#2A3440}
+.mi-deepseek{color:#4D6BFE}
+.mi-zhipu{color:#2F54EB}
+html[data-theme="dark"] .mi-claude{color:#E89578}
+html[data-theme="dark"] .mi-openai{color:#45C6A6}
+html[data-theme="dark"] .mi-gemini{color:#7DA4F5}
+html[data-theme="dark"] .mi-cursor{color:#C9D3DF}
+html[data-theme="dark"] .mi-deepseek{color:#8FA1FF}
+html[data-theme="dark"] .mi-zhipu{color:#8EA4F5}
+
+@media (max-height:980px){
+  /* 矮屏放不下居中的留白：改为顶部对齐，避免标题被顶到卡片上或整体被裁切 */
+  .login-gate.is-landing .section.lp-demo{justify-content:flex-start;padding-block:56px 28px}
+  .login-gate.is-landing .lp-demo-head{margin-bottom:36px}
+}
+@media (max-width:1180px){
+  .login-gate.is-landing .lp-demo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+}
+@media (max-width:1080px){
+  .login-gate.is-landing .lp-demo-grid{grid-template-columns:minmax(0,560px);justify-content:center}
+}
+@media (max-width:760px){
+  .login-gate.is-landing .section.lp-demo{padding-block:64px 28px}
+  .login-gate.is-landing .lp-demo-head{margin-bottom:28px}
+  .login-gate.is-landing .lp-demo .wrap{padding-left:16px;padding-right:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  .login-gate.is-landing .lp-demo-reset{transition:none}
+}

@@ -1,0 +1,237 @@
+/* =========================================================
+   Nest-API · 27-landing-story.css
+   官网第四屏（新）：粘性分屏叙事 —— 六种计费形态，一本账记清
+   - 全局页面滚动驱动：左列 sticky 卡片，右列六段各占一屏；
+     移动端（≤860px）卡片 sticky 在顶部，文字在下方窗口随页面滚动切换
+   - 基础样式即「静态可读」：六张卡片与六段说明全部可见（无 JS / 脚本出错 / 减少动态）
+   - JS 给根元素加 .st-js 后启用粘性切卡；换卡 400ms / cubic-bezier(.4,0,.2,1) 由 JS 写入变量
+   ========================================================= */
+
+.login-gate.is-landing .section.lp-story{
+  position:relative;
+  padding-block:92px 104px;
+  background:var(--lp-section-grad);border-top:0;
+}
+html[data-theme="dark"] .login-gate.is-landing .section.lp-story{background:#101822}
+.login-gate.is-landing .lp-story .wrap{width:100%;max-width:1360px;padding-left:24px;padding-right:24px}
+
+/* ---------- 标题 ---------- */
+.login-gate.is-landing .st-head{max-width:880px;margin:0 0 38px}
+.login-gate.is-landing .st-head h2{
+  color:var(--ink);font-size:clamp(34px,4.1vw,52px);font-weight:800;
+  letter-spacing:-.03em;line-height:1.1;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere;
+}
+.login-gate.is-landing .st-lead{
+  margin:14px 0 0;max-width:800px;color:var(--muted);
+  font-size:clamp(15px,1.35vw,17.5px);line-height:1.66;text-wrap:pretty;
+}
+
+/* ---------- 根容器（静态时无固定高度、无裁剪） ---------- */
+.login-gate.is-landing .st{
+  --st-nav:86px;
+  --st-vis-h:clamp(620px, 78vh, 760px);
+  --st-step-h:clamp(600px, 80vh, 780px);
+  --st-duration:400ms;
+  --st-easing:cubic-bezier(0.4, 0, 0.2, 1);
+  position:relative;
+}
+.login-gate.is-landing .st:focus-visible{outline:2px solid var(--teal);outline-offset:4px;border-radius:20px}
+.login-gate.is-landing .st-layout{
+  display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,.93fr);
+  gap:26px;align-items:start;
+}
+
+/* ---------- 左列：卡片面板（静态时纵向排全部，JS 后 sticky 一次一张） ---------- */
+.login-gate.is-landing .st-visual{
+  position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  padding:26px 28px;overflow:hidden;
+  border:1px solid rgba(20,32,46,.08);border-radius:28px;
+  background:linear-gradient(160deg,#EAF2F6 0%,#E1ECF1 54%,#E9F2F2 100%);
+  box-shadow:0 2px 4px rgba(22,32,45,.05),0 28px 56px -36px rgba(36,78,120,.5);
+}
+html[data-theme="dark"] .login-gate.is-landing .st-visual{
+  background:linear-gradient(160deg,#16232E 0%,#111C26 56%,#14212A 100%);
+  border-color:rgba(255,255,255,.07);
+  box-shadow:0 2px 4px rgba(0,0,0,.35),0 28px 54px -34px rgba(0,0,0,.65);
+}
+.login-gate.is-landing .st-hint{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+  border:1px solid rgba(20,48,48,.08);background:rgba(255,255,255,.72);
+  color:var(--ink-2);font-size:11px;font-weight:600;line-height:1.3;white-space:nowrap;
+}
+.login-gate.is-landing .st-hint i{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 3px rgba(70,170,157,.18);flex:none}
+html[data-theme="dark"] .login-gate.is-landing .st-hint{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);color:#C9D5E2}
+.login-gate.is-landing .st-picture{width:100%;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+.login-gate.is-landing .st-card-slot{width:100%;max-width:430px;min-width:0}
+.login-gate.is-landing .st-card-slot .record-card{width:100%;margin:0;height:auto;min-width:0;cursor:pointer}
+.login-gate.is-landing .st-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* 落地页作用域内还原应用卡片排版（同 22-landing-demo.css 的 .lp-demo 规则） */
+.login-gate.is-landing .lp-story .record-card p{margin:0}
+.login-gate.is-landing .lp-story .record-card .nsub{margin-top:3px}
+.login-gate.is-landing .lp-story .record-card .of-usage-meta{margin:5px 0 0}
+.login-gate.is-landing .lp-story .record-card .of-usage-foot{margin:3px 0 0}
+.login-gate.is-landing .lp-story .record-card .of-usage-empty{margin-top:8px}
+.login-gate.is-landing .lp-story .record-card .of-win-top{margin:0}
+.login-gate.is-landing .lp-story .record-card .ico{flex:none}
+
+/* ---------- 右列：六段说明（静态时全部列出） ---------- */
+.login-gate.is-landing .st-steps{min-width:0}
+.login-gate.is-landing .st-step{padding:24px 10px 24px 26px;border-top:1px solid rgba(20,48,48,.07)}
+.login-gate.is-landing .st-step:first-child{border-top:0}
+.login-gate.is-landing .st-kicker{
+  display:inline-flex;align-items:center;gap:6px;margin-bottom:11px;
+  color:var(--teal-deep);font-size:11.5px;font-weight:800;letter-spacing:.03em;line-height:1.4;
+  font-variant-numeric:tabular-nums;
+}
+.login-gate.is-landing .st-step h3{
+  color:var(--ink);font-size:clamp(23px,2vw,29px);font-weight:800;
+  letter-spacing:-.025em;line-height:1.28;margin-bottom:12px;text-wrap:balance;
+}
+.login-gate.is-landing .st-step p{
+  max-width:480px;margin-bottom:18px;color:var(--muted);font-size:14.5px;line-height:1.72;text-wrap:pretty;
+}
+.login-gate.is-landing .st-points{display:grid;gap:7px;max-width:480px}
+.login-gate.is-landing .st-points li{
+  display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;
+  border:1px solid rgba(20,48,48,.07);background:rgba(255,255,255,.56);
+  color:var(--ink-2);font-size:12px;line-height:1.45;font-variant-numeric:tabular-nums;
+}
+.login-gate.is-landing .st-points li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--teal);flex:none}
+html[data-theme="dark"] .login-gate.is-landing .st-kicker{color:#86D6CB}
+html[data-theme="dark"] .login-gate.is-landing .st-step{border-top-color:rgba(255,255,255,.06)}
+html[data-theme="dark"] .login-gate.is-landing .st-points li{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.07);color:#B9C6D5}
+
+/* ---------- JS 增强：全局滚动驱动（桌面左右两列，左列 sticky） ---------- */
+.login-gate.is-landing .st.st-js .st-visual{
+  position:sticky;top:calc(var(--st-nav, 86px) + 14px);align-self:start;z-index:2;
+  height:var(--st-vis-h);
+  padding:42px 28px 38px;gap:0;
+}
+.login-gate.is-landing .st.st-js .st-hint{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:3;margin:0}
+.login-gate.is-landing .st.st-js .st-picture{
+  position:absolute;inset:0;width:auto;
+  padding:40px 28px 34px;
+  opacity:0;pointer-events:none;
+  transition:opacity var(--st-duration, 400ms) var(--st-easing, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.login-gate.is-landing .st.st-js .st-picture.is-on{pointer-events:auto}
+.st.st-boot .st-picture, .st.st-boot .st-step{transition:none!important}
+.login-gate.is-landing .st-dots{display:none}
+.login-gate.is-landing .st.st-js .st-dots{
+  display:flex;align-items:center;gap:6px;position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:3;
+}
+.login-gate.is-landing .st-dots button{
+  width:7px;height:7px;padding:0;border:0;border-radius:999px;background:rgba(20,48,48,.2);
+  transition:width .25s cubic-bezier(.4,0,.2,1),background .2s;
+}
+.login-gate.is-landing .st-dots button:hover{background:rgba(20,48,48,.4)}
+.login-gate.is-landing .st-dots button.is-on{width:20px;background:var(--teal-deep)}
+html[data-theme="dark"] .login-gate.is-landing .st-dots button{background:rgba(255,255,255,.22)}
+html[data-theme="dark"] .login-gate.is-landing .st-dots button:hover{background:rgba(255,255,255,.4)}
+html[data-theme="dark"] .login-gate.is-landing .st-dots button.is-on{background:#86D6CB}
+
+.login-gate.is-landing .st.st-js .st-steps{position:relative;z-index:1}
+.login-gate.is-landing .st.st-js .st-step{
+  min-height:var(--st-step-h);
+  display:flex;flex-direction:column;justify-content:center;
+  padding:36px 24px 36px 34px;border-top:0;
+  opacity:.34;
+  transition:opacity var(--st-duration, 400ms) var(--st-easing, cubic-bezier(0.4, 0, 0.2, 1));
+}
+.login-gate.is-landing .st.st-js .st-step.is-active{opacity:1}
+html[data-theme="dark"] .login-gate.is-landing .st.st-js .st-step{opacity:.3}
+html[data-theme="dark"] .login-gate.is-landing .st.st-js .st-step.is-active{opacity:1}
+
+.login-gate.is-landing .st-foot{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;
+  margin:15px 0 0;color:var(--faint);font-size:11.5px;line-height:1.65;text-wrap:pretty;
+}
+.login-gate.is-landing .st-foot > span{flex:1 1 320px;min-width:0}
+.login-gate.is-landing .st-reset{
+  display:inline-flex;align-items:center;height:26px;padding:0 10px;flex:none;border:1px solid var(--line);border-radius:999px;
+  background:var(--surface);color:var(--ink-2);font:inherit;font-size:10.5px;font-weight:600;line-height:1;white-space:nowrap;
+  transition:border-color .15s,color .15s,background .15s;
+}
+.login-gate.is-landing .st-reset:hover{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-tint)}
+html[data-theme="dark"] .login-gate.is-landing .st-reset{background:var(--surface-2)}
+
+/* ---------- 响应式：≤1080 收紧间距 ---------- */
+@media (max-width:1080px){
+  .login-gate.is-landing .st-layout{gap:20px}
+  .login-gate.is-landing .st-visual{padding:24px 20px}
+  .login-gate.is-landing .st.st-js .st-visual{padding:42px 20px 38px}
+  .login-gate.is-landing .st.st-js .st-picture{padding:40px 20px 34px}
+  .login-gate.is-landing .st-step{padding:22px 8px 22px 18px}
+  .login-gate.is-landing .st.st-js .st-step{padding:32px 18px 32px 24px}
+}
+
+/* ---------- 移动端（≤860）：卡片 sticky 在顶部，说明在下方窗口随全局滚动切换 ---------- */
+@media (max-width:860px){
+  .login-gate.is-landing .section.lp-story{padding-block:56px 56px}
+  .login-gate.is-landing .st-head{margin-bottom:20px}
+  .login-gate.is-landing .st-lead{margin-top:10px;font-size:14px;line-height:1.6}
+  .login-gate.is-landing .st{
+    --st-nav:81px;
+    --st-vis-h:min(460px, calc(var(--st-vh, 100svh) - var(--st-nav, 81px) - 206px));
+    --st-step-h:max(200px, calc(var(--st-vh, 100svh) - var(--st-nav, 81px) - var(--st-vis-h) - 8px));
+  }
+  /* 基础 / 静态（无 JS、减少动态、极矮屏） */
+  .login-gate.is-landing .st-layout{display:block}
+  .login-gate.is-landing .st-visual{padding:14px 12px;gap:12px;border-radius:22px;margin-bottom:14px}
+  .login-gate.is-landing .st-picture{padding:0}
+  .login-gate.is-landing .st-card-slot{max-width:100%}
+  .login-gate.is-landing .st-steps{padding:0 4px}
+  .login-gate.is-landing .st-step{padding:16px 4px;border-top:1px solid rgba(20,48,48,.07)}
+  .login-gate.is-landing .st-step:first-child{border-top:0}
+  .login-gate.is-landing .st-step h3{font-size:21px;margin-bottom:8px}
+  .login-gate.is-landing .st-step p{margin-bottom:12px;font-size:13px;line-height:1.6}
+  .login-gate.is-landing .st-points li{padding:7px 9px;font-size:11px}
+
+  /* 全局滚动增强：顶部 sticky 卡片 + 下方文字窗口 */
+  .login-gate.is-landing .st.st-js .st-visual{
+    position:sticky;top:var(--st-nav, 81px);z-index:3;
+    height:var(--st-vis-h);margin-bottom:0;
+    padding:32px 10px 20px;gap:0;border-radius:0 0 22px 22px;border-top:0;
+  }
+  .login-gate.is-landing .st.st-js .st-hint{top:8px;padding:4px 9px;font-size:10px}
+  .login-gate.is-landing .st.st-js .st-picture{padding:30px 10px 8px}
+  .login-gate.is-landing .st.st-js .st-dots{bottom:7px;gap:5px}
+  .login-gate.is-landing .st.st-js .st-dots button{width:6px;height:6px}
+  .login-gate.is-landing .st.st-js .st-dots button.is-on{width:17px}
+  /* 卡片紧凑版：单屏能完整显示，仍可点击看详情 / 更新用量 */
+  .login-gate.is-landing .st.st-js .st-card-slot{max-width:100%}
+  .login-gate.is-landing .st.st-js .st-card-slot .record-card{padding:12px 14px 8px;border-radius:14px}
+  .login-gate.is-landing .st.st-js .st-picture[data-group="demo"] .record-card .access-block{display:none}
+  .login-gate.is-landing .st.st-js .st-picture[data-group="relay"] .record-card .access-block .access-row{display:none}
+  .login-gate.is-landing .st.st-js .st-card-slot .record-card .card-actions{display:none}
+  .login-gate.is-landing .st.st-js .st-card-slot .record-card .models{display:none}
+  .login-gate.is-landing .st.st-js .st-card-slot .record-card .chead{padding-bottom:6px}
+  .login-gate.is-landing .st.st-js .st-card-slot .record-card .band{padding-top:8px;padding-bottom:8px}
+  .login-gate.is-landing .st.st-js .st-card-slot .record-card .access-block{margin-top:8px}
+  .login-gate.is-landing .st.st-js .st-card-slot .record-card .arow{min-height:28px}
+  /* 下方文字窗口：紧凑排版，内容在窗口内完整可读 */
+  .login-gate.is-landing .st.st-js .st-steps{position:relative;z-index:1;padding:0 2px}
+  .login-gate.is-landing .st.st-js .st-step{
+    min-height:var(--st-step-h);padding:6px 14px 8px;border-top:0;justify-content:center;
+  }
+  .login-gate.is-landing .st.st-js .st-kicker{margin-bottom:4px;font-size:10px;letter-spacing:.02em}
+  .login-gate.is-landing .st.st-js .st-step h3{font-size:18.5px;line-height:1.26;margin-bottom:5px}
+  .login-gate.is-landing .st.st-js .st-step p{max-width:none;margin-bottom:6px;font-size:11.5px;line-height:1.52}
+  .login-gate.is-landing .st.st-js .st-points{gap:3px;max-width:none}
+  .login-gate.is-landing .st.st-js .st-points li{padding:4px 7px;font-size:10px;line-height:1.35;border-radius:7px;gap:6px}
+  .login-gate.is-landing .st.st-js .st-points li::before{width:4px;height:4px}
+  .login-gate.is-landing .st-foot{margin-top:10px;font-size:10.5px;line-height:1.55}
+}
+@media (max-width:620px){
+  .login-gate.is-landing .lp-story .wrap{padding-left:14px;padding-right:14px}
+  .login-gate.is-landing .st-head h2{font-size:32px}
+}
+
+/* ---------- 减少动态：即使脚本已加 .st-js 也退化为静态排列 ---------- */
+@media (prefers-reduced-motion:reduce){
+  .login-gate.is-landing .st.st-js:not(.st-force) .st-visual{position:static;height:auto}
+  .login-gate.is-landing .st.st-js:not(.st-force) .st-picture{position:static;opacity:1!important;transition:none;pointer-events:auto;padding:0}
+  .login-gate.is-landing .st.st-js:not(.st-force) .st-step{min-height:0;opacity:1}
+  .login-gate.is-landing .st.st-js:not(.st-force) .st-dots{display:none}
+}

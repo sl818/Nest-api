@@ -1,0 +1,134 @@
+/* =========================================================
+   Nest台账 · 19-record-extras.css
+   记录扩展：标签高亮 chip（卡片 / 表格 / 详情 / 表单 / 弹窗）、
+   记一笔充值弹窗、编辑标签弹窗；浅色 + 深色 + 响应式。
+   ========================================================= */
+
+/* =========================================================
+   1. 标签 chip（高亮彩色小签，区别于状态胶囊）
+   ========================================================= */
+.tag-chip {
+  display: inline-flex; align-items: center; gap: 2px; max-width: 100%; height: 20px;
+  padding: 0 7px; border: 1px solid var(--tg-line); border-radius: 6px;
+  background: var(--tg-bg); color: var(--tg-ink);
+  font-size: 10.5px; font-weight: 700; line-height: 1; letter-spacing: .01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle;
+}
+.tag-chip.tg-0 { --tg-bg: #FBF1DA; --tg-ink: #7A4E00; --tg-line: #E5C789; }
+.tag-chip.tg-1 { --tg-bg: #EAF0FE; --tg-ink: #2C55AE; --tg-line: #CBDAF8; }
+.tag-chip.tg-2 { --tg-bg: #E4F2F0; --tg-ink: #134F4B; --tg-line: #B7DCD8; }
+.tag-chip.tg-3 { --tg-bg: #EFEDFC; --tg-ink: #3A32A0; --tg-line: #CFCAF6; }
+.tag-chip.tg-4 { --tg-bg: #FBEAE4; --tg-ink: #8A2F1A; --tg-line: #F0C8BB; }
+html[data-theme="dark"] .tag-chip.tg-0 { --tg-bg: rgba(217, 168, 74, .18); --tg-ink: #E8C176; --tg-line: rgba(217, 168, 74, .4); }
+html[data-theme="dark"] .tag-chip.tg-1 { --tg-bg: rgba(111, 148, 240, .18); --tg-ink: #A3BCF7; --tg-line: rgba(111, 148, 240, .4); }
+html[data-theme="dark"] .tag-chip.tg-2 { --tg-bg: rgba(70, 170, 157, .18); --tg-ink: #86D6CB; --tg-line: rgba(70, 170, 157, .4); }
+html[data-theme="dark"] .tag-chip.tg-3 { --tg-bg: rgba(143, 136, 234, .19); --tg-ink: #B8B2F3; --tg-line: rgba(143, 136, 234, .42); }
+html[data-theme="dark"] .tag-chip.tg-4 { --tg-bg: rgba(230, 135, 111, .18); --tg-ink: #F1A792; --tg-line: rgba(230, 135, 111, .4); }
+
+/* 卡片：抬头副标下方一行标签 */
+.card-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; min-width: 0; }
+.card-tags .tag-chip { max-width: 100%; }
+
+/* 表格：名称列分类下方 */
+.cell-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-top: 4px; min-width: 0; }
+.cell-tags .tag-chip { height: 17px; padding: 0 5px; border-radius: 4px; font-size: 9.5px; }
+
+/* 终态：标签保留可读但降低饱和 */
+.record-card.is-terminal .tag-chip,
+.ledger-table tbody tr.is-terminal .tag-chip { filter: grayscale(.85); opacity: .78; }
+
+/* =========================================================
+   2. 详情：头部标签行 + 编辑按钮
+   ========================================================= */
+.detail-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 8px; min-width: 0; }
+.detail-tags .tag-chip { height: 21px; padding: 0 8px; font-size: 11px; }
+.tag-edit-btn {
+  display: inline-flex; align-items: center; gap: 4px; flex: none; height: 21px; padding: 0 8px;
+  border: 1px dashed var(--line-strong); border-radius: 6px; background: transparent; color: var(--muted);
+  font: inherit; font-size: 10.5px; font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer;
+  transition: border-color .16s, color .16s, background .16s;
+}
+.tag-edit-btn .ico { width: 12px; height: 12px; }
+.tag-edit-btn:hover { border-color: var(--teal); color: var(--teal-deep); background: var(--teal-tint); }
+html[data-theme="dark"] .tag-edit-btn:hover { color: var(--teal-deep); }
+
+/* 详情计费卡标题右侧按钮组允许换行（免费试用同时出现记一笔充值 + 更新额度） */
+.detail-card-tools { flex-wrap: wrap; row-gap: 6px; }
+.detail-card-title { flex-wrap: wrap; row-gap: 6px; }
+
+/* =========================================================
+   3. 表单 / 弹窗里的标签编辑器
+   ========================================================= */
+.tag-editor {
+  display: flex; flex-direction: column; gap: 8px; padding: 10px;
+  border: 1px solid var(--line-soft); border-radius: 12px; background: var(--surface-2);
+}
+.tag-editor-list { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 24px; min-width: 0; }
+.tag-empty { color: var(--faint); font-size: 11.5px; line-height: 24px; }
+.tag-editor-add { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tag-editor-add .input { flex: 1; min-width: 0; height: 36px; font-size: 12.5px; }
+.tag-editor-add .btn { flex: none; height: 36px; padding: 0 13px; border-radius: 10px; font-size: 12px; }
+.tag-chip.tag-editable { padding-right: 2px; gap: 1px; }
+.tag-chip.tag-editable .tag-remove {
+  display: inline-grid; place-items: center; flex: none; width: 16px; height: 16px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: inherit; opacity: .72; cursor: pointer;
+  transition: background .15s, opacity .15s;
+}
+.tag-chip.tag-editable .tag-remove:hover { background: rgba(22, 32, 45, .14); opacity: 1; }
+.tag-chip.tag-editable .tag-remove .ico { width: 9px; height: 9px; }
+html[data-theme="dark"] .tag-chip.tag-editable .tag-remove:hover { background: rgba(255, 255, 255, .2); }
+
+/* =========================================================
+   4. 记一笔充值 / 编辑标签小弹窗
+   ========================================================= */
+dialog.modal-recharge, dialog.modal-tags { width: min(470px, calc(100vw - 28px)); }
+dialog.modal-recharge[open], dialog.modal-tags[open] { display: flex; flex-direction: column; }
+.rx-shell { display: flex; flex-direction: column; min-height: 0; }
+.rx-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex: none;
+  padding: 15px 18px 12px; border-bottom: 1px solid var(--line-soft); background: var(--surface-2);
+}
+.rx-head .modal-eyebrow { color: var(--muted); }
+.rx-head h2 { margin: 1px 0 0; color: var(--ink); font-size: 16px; font-weight: 800; line-height: 1.35; letter-spacing: -.01em; }
+.rx-sub { margin: 3px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.rx-body { display: flex; flex-direction: column; gap: 12px; padding: 14px 18px 8px; overflow-y: auto; }
+.rx-meta {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px;
+  padding: 8px 10px; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--surface-2);
+  color: var(--muted); font-size: 11px; line-height: 1.5;
+}
+.rx-meta b { color: var(--ink-2); font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; }
+.rx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.rx-body .field { min-width: 0; }
+.rx-body .field > label { display: flex; align-items: center; gap: 6px; margin: 0 0 7px; color: var(--ink-2); font-size: 12.5px; font-weight: 600; line-height: 1.4; }
+.modal-recharge .money-field .input { padding-left: 30px; }
+.rx-foot {
+  display: flex; justify-content: flex-end; gap: 8px; flex: none; margin-top: 6px;
+  padding: 11px 18px 14px; border-top: 1px solid var(--line-soft);
+}
+.rx-foot .btn { height: 34px; padding: 0 14px; font-size: 12px; }
+.modal-recharge .field-error, .modal-tags .field-error { display: flex; margin-top: 0; }
+.modal-recharge .field-error[hidden], .modal-tags .field-error[hidden] { display: none; }
+.modal-recharge .field.has-error .field-hint { display: none; }
+.tag-dialog-panel .field-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0; }
+.tag-dialog-panel .field-head .field-label { margin: 0; color: var(--ink-2); font-size: 12px; font-weight: 700; }
+.tag-dialog-panel .field-aside {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px;
+  background: var(--surface-3); color: var(--muted); font-family: var(--font-mono); font-size: 10px; font-weight: 700; white-space: nowrap;
+}
+.tag-dialog-panel .field-hint { margin: 0; }
+
+/* =========================================================
+   5. 响应式与动效约束
+   ========================================================= */
+@media (max-width: 520px) {
+  .rx-grid { grid-template-columns: minmax(0, 1fr); }
+  .rx-head { padding: 13px 14px 10px; }
+  .rx-body { padding: 12px 14px 6px; }
+  .rx-foot { padding: 10px 14px 12px; }
+  .detail-card-tools small { display: none; }
+  .tag-editor-add .btn { padding: 0 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tag-edit-btn, .tag-chip.tag-editable .tag-remove { transition: none; }
+}

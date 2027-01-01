@@ -1,0 +1,40 @@
+/* =========================================================
+   Nest台账 · 06-feedback.css
+   轻提示（Popover top layer，右上角滑入；v2 配色 + 深色覆盖）
+   ========================================================= */
+
+/* =========================================================
+   12. Toast
+   ========================================================= */
+/* 统一从右侧滑入：所有提示（保存 / 新增 / 删除 / 复制 / 校验提醒）都走这里 */
+.toast-region {
+  position: fixed; inset: auto; top: 76px; right: 18px; z-index: 1000;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  width: auto; max-width: min(360px, calc(100vw - 24px)); height: auto;
+  margin: 0; padding: 0; border: 0; background: transparent; overflow: visible;
+  color: inherit; pointer-events: none;
+}
+/* 使用 Popover API 进入浏览器 top layer：盖过已打开的弹窗与遮罩（不支持时回退为普通 fixed） */
+.toast-region[popover]:not(:popover-open) { display: none; }
+.toast-region:popover-open { display: flex; }
+.toast {
+  display: flex; align-items: flex-start; gap: 9px; max-width: 100%; padding: 11px 15px 11px 12px;
+  border-radius: 12px; background: var(--ink); color: #FFFFFF;
+  box-shadow: 0 18px 36px -16px rgba(10, 20, 32, .55), 0 2px 6px rgba(10, 20, 32, .14);
+  font-size: 12.5px; line-height: 1.6; opacity: 0; transform: translateX(30px) scale(.98);
+  transition: opacity .26s var(--ease), transform .26s var(--ease);
+}
+.toast > span { min-width: 0; overflow-wrap: anywhere; }
+.toast.is-visible { opacity: 1; transform: none; }
+.toast > svg { flex: none; margin-top: 2px; width: 16px; height: 16px; color: #7ED9AF; animation: toastIcon .36s cubic-bezier(.2, 1.35, .4, 1) both; }
+.toast-error { background: #9E3A23; box-shadow: 0 18px 36px -16px rgba(50, 15, 8, .55); }
+.toast-error > svg { color: #FFD7C9; }
+.toast-info { background: #27405C; }
+.toast-info > svg { color: #CFE2F7; }
+
+html[data-theme="dark"] .toast { background: #EDF2F7; color: #111822; box-shadow: 0 18px 34px -14px rgba(0, 0, 0, .75); }
+html[data-theme="dark"] .toast > svg { color: #17705A; }
+html[data-theme="dark"] .toast-error { background: #5A2418; color: #FFE2D8; }
+html[data-theme="dark"] .toast-error > svg { color: #FFB9A4; }
+html[data-theme="dark"] .toast-info { background: #233A53; color: #E2EEFA; }
+html[data-theme="dark"] .toast-info > svg { color: #A9CBF0; }

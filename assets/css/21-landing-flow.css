@@ -1,0 +1,640 @@
+/* ==========================================================================
+   第三屏：新增订阅四步原型（版式参考 Keepbay「AI 在您的设备上运行」区块）
+   - 弹窗按真实「新增记录」1:1 复刻：内层四步标签 + 官方订阅 / 中转站全字段
+   - 外层步骤条：进度线 scaleX 400ms cubic-bezier(.22,1,.36,1)，减少动态关闭过渡
+   ========================================================================== */
+
+.login-gate.is-landing .section.flow{
+  display: flex; flex-direction: column; justify-content: flex-start;
+  min-height: var(--lp-screen);
+  padding-block: 104px 24px;
+  background: var(--lp-section-grad); border-top: 0;
+}
+html[data-theme="dark"] .login-gate.is-landing .section.flow{background: #101822}
+.login-gate.is-landing .flow .wrap{max-width: 1296px; padding-left: 24px; padding-right: 24px}
+
+.login-gate.is-landing .flow-head{max-width: 860px; margin: 0 auto 24px; text-align: center}
+.login-gate.is-landing .flow-head h2{
+  color: var(--ink); font-size: clamp(34px, 4.6vw, 56px); font-weight: 800;
+  letter-spacing: -.03em; line-height: 1.1; text-wrap: balance;
+}
+.login-gate.is-landing .flow-nowrap{white-space: nowrap}
+.login-gate.is-landing .flow-badge{
+  display: inline-block; vertical-align: .42em; margin-left: 12px; padding: 2px 9px;
+  border: 1px solid currentColor; border-radius: 7px;
+  color: var(--teal-deep); font-size: 13px; font-weight: 600; letter-spacing: 0; line-height: 1.5;
+  white-space: nowrap;
+}
+.login-gate.is-landing .flow-lead{
+  max-width: 880px; margin: 14px auto 0; color: var(--muted);
+  font-size: clamp(17px, 1.55vw, 20px); line-height: 1.55; text-wrap: balance;
+}
+
+/* ---------- 外层步骤条（Animated step progress） ---------- */
+.login-gate.is-landing .flow-nav{width: 100%}
+.login-gate.is-landing .lp-steps{
+  --stp-duration: 400ms;
+  --stp-easing: cubic-bezier(0.22, 1, 0.36, 1);
+  --stp-color: var(--teal);
+  --stp-dot: 30px;
+  --stp-pad-top: 4px;
+  position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  align-items: start; width: min(100%, 600px); margin: 0 auto; padding: 0; list-style: none;
+  color: var(--ink);
+}
+.login-gate.is-landing .lp-steps-track,
+.login-gate.is-landing .lp-steps-fill{
+  position: absolute; top: calc(var(--stp-pad-top) + var(--stp-dot) / 2 - 1.5px);
+  left: 12.5%; right: 12.5%; height: 3px; border-radius: 999px; pointer-events: none;
+}
+.login-gate.is-landing .lp-steps-track{background: var(--line-strong); opacity: .45}
+.login-gate.is-landing .lp-steps-fill{
+  background: var(--stp-color); transform-origin: left center; transform: scaleX(0);
+  transition: transform var(--stp-duration) var(--stp-easing);
+}
+.login-gate.is-landing .lp-step{position: relative; z-index: 1; display: grid; justify-items: center; min-width: 0}
+.login-gate.is-landing .lp-step-btn{
+  appearance: none; -webkit-appearance: none; display: grid; justify-items: center; gap: 5px;
+  width: 100%; min-height: 58px; padding: var(--stp-pad-top) 4px 0;
+  border: 0; border-radius: 12px; background: transparent; color: var(--muted);
+  font-family: var(--font-sans); cursor: pointer;
+}
+.login-gate.is-landing .lp-step-btn:hover{color: var(--ink)}
+.login-gate.is-landing .lp-step-btn:focus-visible{outline: 2px solid var(--teal); outline-offset: 2px}
+.login-gate.is-landing .lp-step-dot{
+  display: grid; place-items: center; width: var(--stp-dot); height: var(--stp-dot);
+  border-radius: 999px; border: 2px solid var(--line-strong); background: var(--surface);
+  color: var(--muted); font-size: 12.5px; font-weight: 700; line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--stp-duration) var(--stp-easing),
+    border-color var(--stp-duration) var(--stp-easing),
+    color var(--stp-duration) var(--stp-easing);
+}
+.login-gate.is-landing .lp-step-label{
+  font-size: 13px; font-weight: 600; line-height: 1.2; letter-spacing: .01em; white-space: nowrap;
+  transition: color var(--stp-duration) var(--stp-easing);
+}
+.login-gate.is-landing .lp-step.is-done .lp-step-dot,
+.login-gate.is-landing .lp-step.is-active .lp-step-dot{
+  border-color: var(--stp-color); background: var(--stp-color); color: #fff;
+}
+html[data-theme="dark"] .login-gate.is-landing .lp-step.is-done .lp-step-dot,
+html[data-theme="dark"] .login-gate.is-landing .lp-step.is-active .lp-step-dot{color: #0E1A1C}
+.login-gate.is-landing .lp-step.is-done .lp-step-label,
+.login-gate.is-landing .lp-step.is-active .lp-step-label{color: var(--ink)}
+.login-gate.is-landing .lp-step.is-active .lp-step-label{font-weight: 800}
+
+.login-gate.is-landing .flow-texts{display: grid; max-width: 800px; margin: 6px auto 0; text-align: center}
+.login-gate.is-landing .flow-texts p{
+  grid-area: 1 / 1; margin: 0; color: var(--muted); font-size: 16.5px; line-height: 1.5;
+  text-wrap: pretty; opacity: 0; pointer-events: none; transition: opacity .3s ease;
+}
+.login-gate.is-landing .flow-texts p.is-on{opacity: 1; pointer-events: auto}
+
+/* ---------- 舞台窗口 ---------- */
+.login-gate.is-landing .flow-stage{width: 100%; max-width: 1200px; margin: 18px auto 0}
+.login-gate.is-landing .flow-window{
+  position: relative; overflow: hidden; border-radius: 20px;
+  border: 1px solid var(--line); background: var(--surface);
+  box-shadow: 0 28px 60px -36px rgba(30, 58, 96, .45), 0 2px 4px rgba(22, 32, 45, .06);
+}
+html[data-theme="dark"] .login-gate.is-landing .flow-window{
+  box-shadow: 0 30px 60px -36px rgba(0, 0, 0, .75), 0 0 0 1px rgba(255, 255, 255, .07);
+}
+.login-gate.is-landing .flow-window-bar{
+  --flow-bar: #e8e8ea;
+  position: relative; display: block; height: 34px; padding: 0 80px;
+  background:
+    radial-gradient(circle 6px at 20px 50%, #ff5f57 5.5px, transparent 6px),
+    radial-gradient(circle 6px at 40px 50%, #febc2e 5.5px, transparent 6px),
+    radial-gradient(circle 6px at 60px 50%, #28c840 5.5px, transparent 6px),
+    var(--flow-bar);
+  color: #6E7787; font-family: var(--font-mono); font-size: 11.5px; line-height: 34px;
+  text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html[data-theme="dark"] .login-gate.is-landing .flow-window-bar{--flow-bar: #232a33; color: #8E98A8}
+
+/* ---------- 新增记录弹窗（1:1 复刻，深浅色跟随主题） ---------- */
+.login-gate.is-landing .nr{
+  --nr-bg: var(--surface);
+  --nr-panel: var(--surface-2);
+  --nr-field: var(--surface);
+  --nr-line: var(--line);
+  --nr-ink: var(--ink);
+  --nr-muted: var(--muted);
+  --nr-soft: var(--surface-3);
+  --nr-teal: var(--teal);
+  display: flex; flex-direction: column; background: var(--nr-bg); color: var(--nr-ink);
+  font-family: var(--font-sans); text-align: left;
+}
+html[data-theme="dark"] .login-gate.is-landing .nr{
+  --nr-bg: #131b25;
+  --nr-panel: #18222e;
+  --nr-field: #111a24;
+  --nr-line: rgba(255, 255, 255, .10);
+  --nr-ink: #ECF1F7;
+  --nr-muted: #93A1B2;
+  --nr-soft: rgba(255, 255, 255, .06);
+  --nr-teal: #46aa9d;
+}
+.login-gate.is-landing .nr [hidden]{display: none !important}
+.login-gate.is-landing .nr.is-relay .nr-only-sub{display: none !important}
+.login-gate.is-landing .nr:not(.is-relay) .nr-only-relay{display: none !important}
+.login-gate.is-landing .nr button{font-family: var(--font-sans)}
+.login-gate.is-landing .nr-head{
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  padding: 10px 24px 8px; border-bottom: 1px solid var(--nr-line); flex: none;
+}
+.login-gate.is-landing .nr-eyebrow{
+  display: flex; align-items: center; gap: 7px; margin: 0;
+  color: var(--teal-deep); font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+  letter-spacing: .14em; line-height: 1.4;
+}
+.login-gate.is-landing .nr-eyebrow::before{content: ""; width: 16px; height: 2px; border-radius: 2px; background: currentColor}
+html[data-theme="dark"] .login-gate.is-landing .nr-eyebrow{color: #62C4BA}
+.login-gate.is-landing .nr-head h3{margin: 3px 0 0; color: var(--nr-ink); font-size: 22px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2}
+.login-gate.is-landing .nr-head-right{display: flex; align-items: center; gap: 10px; flex: none; margin-top: 4px}
+.login-gate.is-landing .nr-count{
+  display: inline-flex; align-items: center; height: 26px; padding: 0 10px;
+  border: 1px solid var(--nr-line); border-radius: 999px;
+  color: var(--nr-muted); font-family: var(--font-mono); font-size: 11px; line-height: 1; white-space: nowrap;
+}
+.login-gate.is-landing .nr-close{display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: var(--nr-muted)}
+.login-gate.is-landing .nr-close .ico{width: 17px; height: 17px}
+
+/* 弹窗主体：固定高度（2560×1440 下整屏 1288），步骤区内部滚动 */
+.login-gate.is-landing .nr-body{display: flex; flex-direction: column; min-height: 540px; padding: 10px 22px 0}
+.login-gate.is-landing .nr-tabs{display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 8px; flex: none}
+.login-gate.is-landing .nr-tab{
+  appearance: none; -webkit-appearance: none; display: flex; align-items: center; gap: 7px; min-width: 0;
+  height: 36px; padding: 0 9px; border: 1px solid var(--nr-line); border-radius: 10px;
+  background: var(--nr-panel); color: var(--nr-muted); font-size: 11.5px; font-weight: 600; line-height: 1.2;
+  text-align: left; cursor: pointer; transition: border-color .16s, background-color .16s, color .16s, box-shadow .16s;
+}
+.login-gate.is-landing .nr-tab-no{
+  flex: none; display: grid; place-items: center; width: 19px; height: 19px; border-radius: 50%;
+  background: var(--nr-soft); color: var(--nr-muted); font-family: var(--font-mono); font-size: 10px; font-weight: 700; line-height: 1;
+  transition: background-color .16s, color .16s;
+}
+.login-gate.is-landing .nr-tab-nm{min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis}
+.login-gate.is-landing .nr-tab.is-done{border-color: var(--teal-line, rgba(28, 107, 102, .3)); background: var(--teal-tint); color: var(--text-2)}
+.login-gate.is-landing .nr-tab.is-done .nr-tab-no{background: var(--nr-teal); color: #fff}
+.login-gate.is-landing .nr-tab.is-current{border-color: var(--nr-teal); background: var(--nr-bg); color: var(--nr-ink); box-shadow: inset 0 0 0 1px var(--nr-teal)}
+.login-gate.is-landing .nr-tab.is-current .nr-tab-no{background: var(--nr-teal); color: #fff}
+html[data-theme="dark"] .login-gate.is-landing .nr-tab.is-current .nr-tab-no,
+html[data-theme="dark"] .login-gate.is-landing .nr-tab.is-done .nr-tab-no{color: #0B1418}
+
+.login-gate.is-landing .nr-panels{display: block; min-height: 0}
+.login-gate.is-landing .nr-panel{
+  display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0;
+  padding: 3px 4px 8px 0;
+  scrollbar-width: thin; scrollbar-color: var(--nr-line) transparent;
+}
+.login-gate.is-landing .nr-panel::-webkit-scrollbar{width: 7px}
+.login-gate.is-landing .nr-panel::-webkit-scrollbar-thumb{background: var(--nr-line); border-radius: 999px}
+.login-gate.is-landing .nr-panel.is-off{display: none}
+
+.login-gate.is-landing .nr-title{display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; margin: 0}
+.login-gate.is-landing .nr-title h4{margin: 0; color: var(--nr-ink); font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.35}
+.login-gate.is-landing .nr-title span{color: var(--nr-muted); font-size: 11.5px; line-height: 1.45}
+.login-gate.is-landing .nr-field{display: flex; flex-direction: column; gap: 4px; min-width: 0}
+.login-gate.is-landing .nr-label-row{display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap}
+.login-gate.is-landing .nr-label{display: inline-flex; align-items: center; gap: 5px; color: var(--nr-ink); font-size: 12.5px; font-weight: 700; line-height: 1.3}
+.login-gate.is-landing .nr-label i, .login-gate.is-landing .nr-label .nr-req{
+  font-style: normal; display: inline-flex; align-items: center; height: 17px; padding: 0 5px;
+  border-radius: 5px; background: var(--coral-soft); color: var(--coral-deep); font-size: 9.5px; font-weight: 600;
+}
+.login-gate.is-landing .nr-sub{color: var(--nr-muted); font-size: 11px; font-weight: 500; line-height: 1.35}
+.login-gate.is-landing .nr-sub strong{color: var(--nr-ink); font-weight: 700}
+.login-gate.is-landing .nr-help{margin: 0; color: var(--nr-muted); font-size: 10.8px; line-height: 1.44; text-wrap: pretty}
+.login-gate.is-landing .nr-grid2{display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 12px}
+.login-gate.is-landing .nr-grid2.is-single{grid-template-columns: 1fr}
+.login-gate.is-landing .nr-grid3{display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px 12px}
+
+.login-gate.is-landing .nr-input{
+  width: 100%; height: 36px; padding: 0 10px;
+  border: 1px solid var(--nr-line); border-radius: 9px;
+  background: var(--nr-field); color: var(--nr-ink);
+  font-family: var(--font-sans); font-size: 12.5px; line-height: 1.2;
+  outline: none; transition: border-color .16s, box-shadow .16s;
+}
+.login-gate.is-landing .nr-input::placeholder{color: var(--nr-muted); opacity: .72}
+.login-gate.is-landing .nr-input:focus{border-color: var(--nr-teal); box-shadow: 0 0 0 3px rgba(28, 107, 102, .14)}
+.login-gate.is-landing .nr-mono{font-family: var(--font-mono); font-size: 11.5px}
+.login-gate.is-landing .nr-selectwrap{position: relative; display: block; min-width: 0}
+.login-gate.is-landing .nr-select{appearance: none; -webkit-appearance: none; padding-right: 30px; cursor: pointer}
+.login-gate.is-landing .nr-select:disabled{opacity: .6; cursor: default}
+.login-gate.is-landing .nr-selectwrap .ico{position: absolute; right: 9px; top: 50%; width: 14px; height: 14px; color: var(--nr-muted); transform: translateY(-50%); pointer-events: none}
+.login-gate.is-landing .nr-keywrap{position: relative; display: block}
+.login-gate.is-landing .nr-keywrap .nr-input{padding-right: 36px}
+.login-gate.is-landing .nr-eye{
+  position: absolute; right: 3px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px;
+  border: 0; border-radius: 8px; background: transparent; color: var(--nr-muted); display: grid; place-items: center; cursor: pointer;
+}
+.login-gate.is-landing .nr-eye:hover{color: var(--nr-ink)}
+.login-gate.is-landing .nr-eye .ico{width: 17px; height: 17px}
+
+/* 记录类型 */
+.login-gate.is-landing .nr-cats{display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px}
+.login-gate.is-landing .nr-cat{
+  appearance: none; -webkit-appearance: none; position: relative; display: flex; align-items: center; gap: 10px;
+  min-height: 58px; padding: 8px 12px; border: 1px solid var(--nr-line); border-radius: 11px;
+  background: var(--nr-panel); color: var(--nr-ink); text-align: left; cursor: pointer;
+  transition: border-color .16s, background-color .16s, box-shadow .16s;
+}
+.login-gate.is-landing .nr-cat:hover{border-color: var(--line-strong)}
+.login-gate.is-landing .nr-cat.is-on{border-color: var(--nr-teal); background: var(--teal-tint); box-shadow: inset 0 0 0 1px var(--nr-teal)}
+html[data-theme="dark"] .login-gate.is-landing .nr-cat.is-on{background: rgba(70, 170, 157, .10)}
+.login-gate.is-landing .nr-cat-ico{display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 9px; background: var(--teal-soft); color: var(--teal-deep)}
+.login-gate.is-landing .nr-cat-ico.relay{background: var(--blue-soft); color: var(--blue-deep)}
+.login-gate.is-landing .nr-cat-ico .ico{width: 18px; height: 18px}
+.login-gate.is-landing .nr-cat-txt{min-width: 0}
+.login-gate.is-landing .nr-cat-txt b{display: block; font-size: 13.5px; font-weight: 800; line-height: 1.3}
+.login-gate.is-landing .nr-cat-txt small{display: block; margin-top: 1px; color: var(--nr-muted); font-size: 11px; line-height: 1.35}
+.login-gate.is-landing .nr-cat-mark{
+  display: grid; place-items: center; width: 18px; height: 18px; flex: none; margin-left: auto;
+  border: 1.5px solid var(--nr-line); border-radius: 50%; color: transparent;
+  transition: background-color .16s, border-color .16s, color .16s;
+}
+.login-gate.is-landing .nr-cat-mark svg{width: 10px; height: 10px}
+.login-gate.is-landing .nr-cat.is-on .nr-cat-mark{border-color: var(--nr-teal); background: var(--nr-teal); color: #fff}
+
+/* 官方服务选择器 */
+.login-gate.is-landing .nr-svc-row{display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr); gap: 8px; align-items: center}
+.login-gate.is-landing .nr-svc-box{position: relative; min-width: 0}
+.login-gate.is-landing .nr-svc-logo-slot{position: absolute; left: 5px; top: 50%; z-index: 1; transform: translateY(-50%); pointer-events: none; display: grid; place-items: center}
+.login-gate.is-landing .nr-svc-logo{
+  display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px;
+  background: var(--brand-soft, var(--teal-soft)); color: var(--brand, var(--teal-deep)); flex: none;
+}
+.login-gate.is-landing .nr-svc-logo.is-generic{background: var(--teal-soft); color: var(--teal-deep)}
+.login-gate.is-landing .nr-svc-logo .official-glyph{display: block}
+.login-gate.is-landing .nr-svc-btn{
+  appearance: none; -webkit-appearance: none; display: flex; align-items: center; width: 100%;
+  padding: 0 30px 0 38px; text-align: left; font-weight: 600; cursor: pointer; white-space: nowrap; overflow: hidden;
+}
+.login-gate.is-landing .nr-svc-btn-name{overflow: hidden; text-overflow: ellipsis; min-width: 0}
+.login-gate.is-landing .nr-svc-chev{position: absolute; right: 9px; top: 50%; width: 14px; height: 14px; color: var(--nr-muted); transform: translateY(-50%); pointer-events: none}
+.login-gate.is-landing .nr-svc-menu{
+  position: absolute; top: calc(100% + 5px); left: 0; width: min(430px, 100%); max-height: 292px; overflow-y: auto;
+  z-index: 40; padding: 5px; border: 1px solid var(--nr-line); border-radius: 11px;
+  background: var(--nr-bg); box-shadow: 0 20px 44px -18px rgba(10, 18, 30, .5), 0 2px 6px rgba(10, 18, 30, .12);
+}
+html[data-theme="dark"] .login-gate.is-landing .nr-svc-menu{box-shadow: 0 22px 46px -18px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .06)}
+.login-gate.is-landing .nr-svc-group{padding: 7px 8px 4px; color: var(--nr-muted); font-size: 10.5px; font-weight: 700; letter-spacing: .02em}
+.login-gate.is-landing .nr-svc-opt{
+  appearance: none; -webkit-appearance: none; display: flex; align-items: center; gap: 8px;
+  width: 100%; height: 32px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--nr-ink); font-size: 12px; font-weight: 500; text-align: left; cursor: pointer;
+}
+.login-gate.is-landing .nr-svc-opt:hover{background: var(--nr-soft)}
+.login-gate.is-landing .nr-svc-opt.is-sel{background: var(--teal-tint); color: var(--nr-ink); font-weight: 700}
+.login-gate.is-landing .nr-svc-opt-ico{display: grid; place-items: center; flex: none}
+.login-gate.is-landing .nr-svc-opt-ico .nr-svc-logo{width: 22px; height: 22px; border-radius: 6px}
+.login-gate.is-landing .nr-svc-opt-ico .nr-svc-logo .official-glyph{width: 14px; height: 14px}
+.login-gate.is-landing .nr-svc-opt-name{min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis}
+.login-gate.is-landing .nr-svc-opt-ck{margin-left: auto; color: var(--nr-teal); opacity: 0; display: grid; place-items: center; flex: none}
+.login-gate.is-landing .nr-svc-opt.is-sel .nr-svc-opt-ck{opacity: 1}
+.login-gate.is-landing .nr-svc-meta{display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; min-height: 20px; font-size: 11px; line-height: 1.5}
+.login-gate.is-landing .nr-region{display: inline-flex; align-items: center; flex: none; height: 19px; padding: 0 7px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: .03em}
+.login-gate.is-landing .nr-region.is-overseas{background: var(--blue-soft); color: var(--blue-deep)}
+.login-gate.is-landing .nr-region.is-domestic{background: var(--coral-soft); color: var(--coral-deep)}
+.login-gate.is-landing .nr-price-note{color: var(--nr-muted)}
+.login-gate.is-landing .nr-svc-link{display: inline-flex; align-items: center; gap: 3px; color: var(--teal-deep); font-weight: 600; text-decoration: none; white-space: nowrap}
+.login-gate.is-landing .nr-svc-link:hover{text-decoration: underline}
+.login-gate.is-landing .nr-svc-link .ico{width: 12px; height: 12px}
+.login-gate.is-landing .nr-svc-note{margin: 0; color: var(--nr-muted); font-size: 11px; line-height: 1.5; text-wrap: pretty}
+
+/* 名称 / 官网 / 站点图标 */
+.login-gate.is-landing .nr-name-row{display: flex; align-items: center; gap: 8px}
+.login-gate.is-landing .nr-site-tile{
+  display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 9px;
+  border: 1px solid var(--nr-line); background: var(--nr-panel); color: var(--teal-deep);
+}
+.login-gate.is-landing .nr-site-tile svg{width: 18px; height: 18px}
+.login-gate.is-landing .nr-site-tile.is-fetched{background: var(--teal-soft); border-color: var(--teal-line, rgba(28, 107, 102, .3))}
+.login-gate.is-landing .nr-name-row .nr-input{flex: 1; min-width: 0}
+.login-gate.is-landing .nr-name-row .nr-fetch-btn{
+  appearance: none; -webkit-appearance: none; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  height: 36px; padding: 0 12px; border: 1px solid var(--nr-line); border-radius: 9px;
+  background: var(--nr-bg); color: var(--nr-ink); font-family: var(--font-sans); font-size: 11.5px; font-weight: 700;
+  line-height: 1; white-space: nowrap; cursor: pointer;
+  transition: border-color .16s, background-color .16s, color .16s;
+}
+.login-gate.is-landing .nr-name-row .nr-fetch-btn:hover{border-color: var(--nr-teal); background: var(--teal-tint); color: var(--nr-ink)}
+.login-gate.is-landing .nr-name-row .nr-fetch-btn:focus-visible{outline: 2px solid var(--teal); outline-offset: 2px}
+
+/* 选中模型 / 预设模型选择器 */
+.login-gate.is-landing .nr-model-head{align-items: center}
+.login-gate.is-landing .nr-model-count{margin-left: 4px}
+.login-gate.is-landing .nr-btn-outline{
+  appearance: none; -webkit-appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  height: 32px; padding: 0 11px; border: 1px solid var(--nr-line); border-radius: 9px;
+  background: var(--nr-bg); color: var(--nr-ink); font-size: 11.5px; font-weight: 700; white-space: nowrap; cursor: pointer;
+  transition: border-color .16s, background-color .16s, color .16s;
+}
+.login-gate.is-landing .nr-btn-outline:hover:not(:disabled){border-color: var(--line-strong)}
+.login-gate.is-landing .nr-btn-outline:disabled{opacity: .65; cursor: default}
+.login-gate.is-landing .nr-btn-outline .ico{width: 13px; height: 13px}
+.login-gate.is-landing .nr-fetch-btn{height: 34px; padding: 0 12px; border-radius: 999px}
+.login-gate.is-landing .nr-fetch-btn.is-ok{border-color: var(--nr-teal); background: var(--teal-tint); color: var(--teal-deep)}
+.login-gate.is-landing .nr-model-body{display: flex; flex-direction: column; gap: 7px; min-width: 0}
+.login-gate.is-landing .nr-model-selected{
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-height: 40px; padding: 6px 8px;
+  border: 1px solid var(--nr-line); border-radius: 10px; background: var(--nr-panel);
+}
+.login-gate.is-landing .nr-selected-empty{color: var(--nr-muted); font-size: 11.5px; line-height: 1.5; padding: 1px 2px}
+.login-gate.is-landing .nr-chip{
+  display: inline-flex; align-items: center; gap: 4px; max-width: 100%; height: 27px; padding: 0 4px 0 7px;
+  border: 1px solid var(--nr-line); border-radius: 999px; background: var(--nr-bg); color: var(--nr-ink);
+  font-size: 11.5px; font-weight: 600; line-height: 1; white-space: nowrap;
+}
+.login-gate.is-landing .nr-chip.is-static{padding-right: 8px}
+.login-gate.is-landing .nr-chip > span:not(.nr-chip-ico){overflow: hidden; text-overflow: ellipsis; max-width: 210px}
+.login-gate.is-landing .nr-chip .model-icon, .login-gate.is-landing .nr-mopt .model-icon{flex: none; display: block; width: 15px; height: 15px}
+.login-gate.is-landing .nr-chip-x{
+  width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: transparent;
+  color: var(--nr-muted); display: grid; place-items: center; cursor: pointer;
+}
+.login-gate.is-landing .nr-chip-x:hover{background: var(--coral-soft); color: var(--coral-deep)}
+.login-gate.is-landing .nr-model-picker{margin-top: 0; overflow: hidden; border: 1px solid var(--nr-line); border-radius: 11px; background: var(--nr-bg)}
+.login-gate.is-landing .nr-model-search{position: relative; display: flex; align-items: center; padding: 6px 7px; border-bottom: 1px solid var(--nr-line); background: var(--nr-panel)}
+.login-gate.is-landing .nr-model-search > .ico{position: absolute; left: 16px; width: 13px; height: 13px; color: var(--nr-muted); pointer-events: none}
+.login-gate.is-landing .nr-model-search input{
+  width: 100%; height: 30px; padding: 0 9px 0 27px; border: 1px solid var(--nr-line); border-radius: 8px;
+  background: var(--nr-bg); color: var(--nr-ink); font-family: var(--font-sans); font-size: 11.5px; line-height: 1.4;
+  outline: none; -webkit-appearance: none; appearance: none;
+}
+.login-gate.is-landing .nr-model-search input::placeholder{color: var(--nr-muted); opacity: .72}
+.login-gate.is-landing .nr-model-search input:focus{border-color: var(--nr-teal)}
+.login-gate.is-landing .nr-model-options{display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; max-height: 214px; overflow-y: auto; padding: 7px; align-content: start; scrollbar-width: thin; scrollbar-color: var(--nr-line) transparent}
+.login-gate.is-landing .nr-model-options::-webkit-scrollbar{width: 6px}
+.login-gate.is-landing .nr-model-options::-webkit-scrollbar-thumb{background: var(--nr-line); border-radius: 999px}
+.login-gate.is-landing .nr-mopt{position: relative; display: block; min-width: 0; cursor: pointer}
+.login-gate.is-landing .nr-mopt input{position: absolute; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none}
+.login-gate.is-landing .nr-mopt-body{
+  display: flex; align-items: center; gap: 5px; height: 31px; padding: 0 6px; min-width: 0;
+  border: 1px solid var(--nr-line); border-radius: 8px; background: var(--nr-panel); color: var(--nr-ink);
+  font-size: 10.5px; font-weight: 500; line-height: 1; transition: border-color .14s, background-color .14s;
+}
+.login-gate.is-landing .nr-mopt:hover .nr-mopt-body{border-color: var(--line-strong)}
+.login-gate.is-landing .nr-mopt-name{flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis}
+.login-gate.is-landing .nr-mopt-check{
+  flex: none; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%;
+  border: 1px solid var(--nr-line); color: transparent; transition: background-color .14s, border-color .14s, color .14s;
+}
+.login-gate.is-landing .nr-mopt-check .ico{width: 9px; height: 9px}
+.login-gate.is-landing .nr-mopt input:checked + .nr-mopt-body{border-color: var(--nr-teal); background: var(--teal-tint); color: var(--nr-ink); font-weight: 700}
+.login-gate.is-landing .nr-mopt input:checked + .nr-mopt-body .nr-mopt-check{border-color: var(--nr-teal); background: var(--nr-teal); color: #fff}
+.login-gate.is-landing .nr-model-empty{grid-column: 1 / -1; margin: 8px 4px; color: var(--nr-muted); font-size: 11.5px; text-align: center}
+.login-gate.is-landing .nr-model-custom{display: flex; align-items: center; gap: 6px; padding: 6px 7px; border-top: 1px solid var(--nr-line); background: var(--nr-panel)}
+.login-gate.is-landing .nr-model-custom .nr-input{flex: 1; min-width: 0; height: 32px; font-size: 11.5px}
+.login-gate.is-landing .nr-model-custom .nr-btn-outline{height: 32px; border-radius: 8px}
+
+/* 步骤 3：费用与周期 */
+.login-gate.is-landing .nr-seg{display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; height: 37px; padding: 3px; border: 1px solid var(--nr-line); border-radius: 10px; background: var(--nr-panel)}
+.login-gate.is-landing .nr-seg-item{
+  appearance: none; -webkit-appearance: none; border: 0; border-radius: 7px; padding: 0 8px;
+  background: transparent; color: var(--nr-muted); font-size: 12px; font-weight: 600; line-height: 1;
+  cursor: pointer; transition: background-color .18s, color .18s, box-shadow .18s; white-space: nowrap;
+}
+.login-gate.is-landing .nr-seg-item:hover{color: var(--nr-ink)}
+.login-gate.is-landing .nr-seg-item.is-on{background: var(--nr-teal); color: #fff; box-shadow: 0 4px 10px -6px rgba(19, 79, 75, .55)}
+html[data-theme="dark"] .login-gate.is-landing .nr-seg-item.is-on{color: #0E1A1C}
+.login-gate.is-landing .nr-grid-mode{display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, .68fr); gap: 9px 12px; align-items: start}
+.login-gate.is-landing .nr-grid-mode.is-single{grid-template-columns: 1fr}
+.login-gate.is-landing .nr-modes{display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px}
+.login-gate.is-landing .nr .tb-teal{--tb: var(--teal); --tb-soft: var(--teal-soft); --tb-ink: var(--teal-deep); --tb-line: rgba(28, 107, 102, .32)}
+.login-gate.is-landing .nr .tb-blue{--tb: var(--blue); --tb-soft: var(--blue-soft); --tb-ink: var(--blue-deep); --tb-line: rgba(61, 111, 217, .32)}
+.login-gate.is-landing .nr .tb-amber{--tb: var(--amber); --tb-soft: var(--amber-soft); --tb-ink: var(--amber-deep); --tb-line: rgba(184, 134, 26, .34)}
+.login-gate.is-landing .nr .tb-violet{--tb: var(--violet, #7C67D9); --tb-soft: var(--violet-soft, rgba(124, 103, 217, .14)); --tb-ink: var(--violet, #6C56C9); --tb-line: rgba(124, 103, 217, .34)}
+.login-gate.is-landing .nr .tb-cyan{--tb: #0E8B9B; --tb-soft: rgba(14, 139, 155, .12); --tb-ink: #0B6E7B; --tb-line: rgba(14, 139, 155, .32)}
+html[data-theme="dark"] .login-gate.is-landing .nr .tb-cyan{--tb: #4DB8C7; --tb-soft: rgba(77, 184, 199, .14); --tb-ink: #8AD6E1; --tb-line: rgba(77, 184, 199, .32)}
+.login-gate.is-landing .nr-mode{
+  appearance: none; -webkit-appearance: none; position: relative; display: flex; align-items: flex-start; gap: 7px;
+  min-height: 44px; padding: 7px 9px; border: 1px solid var(--nr-line); border-radius: 10px;
+  background: var(--nr-panel); color: var(--nr-ink); text-align: left; cursor: pointer;
+  transition: border-color .16s, background-color .16s, box-shadow .16s;
+}
+.login-gate.is-landing .nr-mode:hover{border-color: var(--line-strong)}
+.login-gate.is-landing .nr-mode.is-on{border-color: var(--tb, var(--nr-teal)); background: var(--tb-soft, var(--teal-tint)); box-shadow: inset 0 0 0 1px var(--tb, var(--nr-teal))}
+html[data-theme="dark"] .login-gate.is-landing .nr-mode.is-on{background: rgba(70, 170, 157, .10)}
+html[data-theme="dark"] .login-gate.is-landing .nr-mode.tb-blue.is-on{background: rgba(111, 148, 240, .12)}
+html[data-theme="dark"] .login-gate.is-landing .nr-mode.tb-amber.is-on{background: rgba(217, 168, 74, .12)}
+.login-gate.is-landing .nr-mode-ico{flex: none; display: grid; place-items: center; width: 25px; height: 25px; border-radius: 8px; border: 1px solid var(--tb-line, var(--nr-line)); background: var(--tb-soft, var(--nr-soft)); color: var(--tb-ink, var(--nr-muted))}
+.login-gate.is-landing .nr-mode-ico .ico{width: 14px; height: 14px}
+.login-gate.is-landing .nr-mode-txt{min-width: 0}
+.login-gate.is-landing .nr-mode-txt strong{display: block; font-size: 12.5px; font-weight: 700; line-height: 1.3}
+.login-gate.is-landing .nr-mode-txt small{display: block; margin-top: 1px; color: var(--nr-muted); font-size: 10px; line-height: 1.35}
+.login-gate.is-landing .nr-mode-dot{position: absolute; top: 8px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--tb, var(--nr-teal)); opacity: 0}
+.login-gate.is-landing .nr-mode.is-on .nr-mode-dot{opacity: 1}
+.login-gate.is-landing .nr-shapes{display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 7px}
+.login-gate.is-landing .nr-freeunits{grid-template-columns: repeat(3, minmax(0, 1fr))}
+.login-gate.is-landing .nr-shape{
+  appearance: none; -webkit-appearance: none; position: relative; display: flex; align-items: flex-start; gap: 8px;
+  min-height: 48px; padding: 7px 9px; border: 1px solid var(--nr-line); border-radius: 10px;
+  background: var(--nr-panel); color: var(--nr-ink); text-align: left; cursor: pointer;
+  transition: border-color .16s, background-color .16s, box-shadow .16s;
+}
+.login-gate.is-landing .nr-shape:hover{border-color: var(--line-strong)}
+.login-gate.is-landing .nr-shape.is-on{border-color: var(--tb, var(--nr-teal)); background: var(--tb-soft, var(--teal-tint)); box-shadow: inset 0 0 0 1px var(--tb, var(--nr-teal))}
+html[data-theme="dark"] .login-gate.is-landing .nr-shape.is-on{background: rgba(70, 170, 157, .10)}
+html[data-theme="dark"] .login-gate.is-landing .nr-shape.tb-blue.is-on{background: rgba(111, 148, 240, .12)}
+html[data-theme="dark"] .login-gate.is-landing .nr-shape.tb-cyan.is-on{background: rgba(77, 184, 199, .12)}
+.login-gate.is-landing .nr-shape-ico{flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--tb-line, var(--nr-line)); background: var(--tb-soft, var(--nr-soft)); color: var(--tb-ink, var(--nr-muted))}
+.login-gate.is-landing .nr-shape-ico .ico{width: 14px; height: 14px}
+.login-gate.is-landing .nr-shape-txt{min-width: 0}
+.login-gate.is-landing .nr-shape-txt strong{display: block; font-size: 12.5px; font-weight: 700; line-height: 1.3}
+.login-gate.is-landing .nr-shape-txt small{display: block; margin-top: 1px; color: var(--nr-muted); font-size: 9.8px; line-height: 1.38; font-weight: 400}
+.login-gate.is-landing .nr-shape-dot{position: absolute; top: 8px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--tb, var(--nr-teal)); opacity: 0}
+.login-gate.is-landing .nr-shape.is-on .nr-shape-dot{opacity: 1}
+
+/* 金额 / 余额输入 */
+.login-gate.is-landing .nr-money{
+  position: relative; display: flex; align-items: center; height: 36px; min-width: 0;
+  border: 1px solid var(--nr-line); border-radius: 9px; background: var(--nr-field);
+  transition: border-color .16s, box-shadow .16s;
+}
+.login-gate.is-landing .nr-money:focus-within{border-color: var(--nr-teal); box-shadow: 0 0 0 3px rgba(28, 107, 102, .14)}
+.login-gate.is-landing .nr-curr{
+  appearance: none; -webkit-appearance: none; width: 76px; height: 100%; padding: 0 6px 0 10px; flex: none;
+  border: 0; border-right: 1px solid var(--nr-line); background: transparent; color: var(--nr-ink);
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600; cursor: pointer; outline: none;
+}
+.login-gate.is-landing .nr-curr-caret{position: absolute; left: 58px; top: 50%; transform: translateY(-50%); width: 13px; height: 13px; color: var(--nr-muted); display: grid; place-items: center; pointer-events: none}
+.login-gate.is-landing .nr-curr-caret .ico{width: 13px; height: 13px}
+.login-gate.is-landing .nr-money > .nr-input{flex: 1; min-width: 0; height: 100%; padding: 0 9px; border: 0; border-radius: 0; background: transparent; box-shadow: none !important; font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums}
+.login-gate.is-landing .nr-money > .nr-input::placeholder{font-size: 12px; font-weight: 400}
+.login-gate.is-landing .nr-money-quota{padding-left: 0}
+.login-gate.is-landing .nr-qprefix{padding-left: 10px; color: var(--blue-deep); font-size: 13px; font-weight: 700; flex: none; pointer-events: none}
+.login-gate.is-landing .nr-money-quota .nr-input{padding-left: 4px}
+.login-gate.is-landing .nr-money-quota.no-prefix .nr-input{padding-left: 10px}
+.login-gate.is-landing .nr-qsuffix{padding-right: 10px; color: var(--nr-muted); font-size: 11px; font-weight: 600; flex: none; pointer-events: none}
+.login-gate.is-landing .nr-units{display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--nr-line); border-radius: 7px; background: var(--nr-panel)}
+.login-gate.is-landing .nr-unit{
+  appearance: none; -webkit-appearance: none; height: 19px; padding: 0 6px; border: 0; border-radius: 5px;
+  background: transparent; color: var(--nr-muted); font-size: 9.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.login-gate.is-landing .nr-unit.is-on{background: var(--nr-soft); color: var(--nr-ink)}
+
+/* 历史充值记录 */
+.login-gate.is-landing .nr-recharge-list{display: grid; gap: 6px}
+.login-gate.is-landing .nr-recharge-empty{
+  margin: 0; padding: 6px 9px; border: 1px dashed var(--nr-line); border-radius: 10px;
+  background: var(--nr-panel); color: var(--nr-muted); font-size: 11px; line-height: 1.5;
+}
+.login-gate.is-landing .nr-recharge-addrow{display: flex}
+.login-gate.is-landing .nr-recharge-add{height: 29px; padding: 0 10px; border-radius: 8px; font-size: 11.5px}
+.login-gate.is-landing .nr-recharge-item{display: grid; grid-template-columns: 124px minmax(0, .9fr) minmax(0, 1.1fr) 30px; gap: 6px; align-items: center; padding: 5px; border: 1px solid var(--nr-line); border-radius: 10px; background: var(--nr-panel)}
+.login-gate.is-landing .nr-recharge-item .nr-input{height: 31px; font-size: 11px; border-radius: 8px}
+.login-gate.is-landing .nr-recharge-item .nr-money{height: 31px; border-radius: 8px; background: var(--nr-bg)}
+.login-gate.is-landing .nr-recharge-item .nr-qprefix{padding-left: 8px; font-size: 11.5px}
+.login-gate.is-landing .nr-recharge-item .nr-money .nr-input{padding-left: 3px; font-size: 11.5px; font-weight: 600}
+.login-gate.is-landing .nr-r-del{width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--nr-muted); display: grid; place-items: center; cursor: pointer}
+.login-gate.is-landing .nr-r-del:hover{background: var(--coral-soft); color: var(--coral-deep)}
+
+/* 步骤 4：状态与备注 */
+.login-gate.is-landing .nr-statuses{display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px}
+.login-gate.is-landing .nr-status{
+  appearance: none; -webkit-appearance: none; position: relative; display: flex; align-items: center; gap: 6px;
+  height: 33px; padding: 0 9px; border: 1px solid var(--nr-line); border-radius: 10px;
+  background: var(--nr-panel); color: var(--nr-muted); font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer;
+  transition: border-color .16s, background-color .16s, color .16s;
+}
+.login-gate.is-landing .nr-status:hover{border-color: var(--line-strong)}
+.login-gate.is-landing .nr-status-dot{width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--st, #8D99AA)}
+.login-gate.is-landing .nr-status-ck{margin-left: auto; width: 12px; height: 12px; display: none; color: var(--st, var(--teal))}
+.login-gate.is-landing .nr-status-ck .ico{width: 11px; height: 11px}
+.login-gate.is-landing .nr-status.is-on{border-color: var(--st, var(--nr-teal)); background: var(--nr-bg); color: var(--nr-ink); box-shadow: inset 0 0 0 1px var(--st, var(--nr-teal))}
+.login-gate.is-landing .nr-status.is-on .nr-status-ck{display: grid; place-items: center}
+
+.login-gate.is-landing .nr-tag-editor{display: flex; flex-direction: column; gap: 6px; padding: 7px 8px; border: 1px solid var(--nr-line); border-radius: 11px; background: var(--nr-panel)}
+.login-gate.is-landing .nr-tag-list{display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-height: 24px}
+.login-gate.is-landing .nr-tag-chip{
+  display: inline-flex; align-items: center; gap: 3px; height: 26px; padding: 0 4px 0 8px;
+  border: 1px solid var(--tg-line, rgba(28, 107, 102, .28)); border-radius: 7px;
+  background: var(--tg-bg, var(--teal-soft)); color: var(--tg-ink, var(--teal-deep));
+  font-size: 11.5px; font-weight: 600; white-space: nowrap;
+}
+.login-gate.is-landing .nr-tag-chip.tg-0{--tg-bg: #FBF1DA; --tg-ink: #7A4E00; --tg-line: #E5C789}
+.login-gate.is-landing .nr-tag-chip.tg-1{--tg-bg: #EAF0FE; --tg-ink: #2C55AE; --tg-line: #CBDAF8}
+.login-gate.is-landing .nr-tag-chip.tg-2{--tg-bg: #E4F2F0; --tg-ink: #134F4B; --tg-line: #B7DCD8}
+.login-gate.is-landing .nr-tag-chip.tg-3{--tg-bg: #EFEDFC; --tg-ink: #3A32A0; --tg-line: #CFCAF6}
+.login-gate.is-landing .nr-tag-chip.tg-4{--tg-bg: #FBE9E4; --tg-ink: #8B3A22; --tg-line: #EFC2B5}
+html[data-theme="dark"] .login-gate.is-landing .nr-tag-chip.tg-0{--tg-bg: rgba(217, 168, 74, .15); --tg-ink: #E8C176; --tg-line: rgba(217, 168, 74, .34)}
+html[data-theme="dark"] .login-gate.is-landing .nr-tag-chip.tg-1{--tg-bg: rgba(111, 148, 240, .16); --tg-ink: #A3BCF7; --tg-line: rgba(111, 148, 240, .32)}
+html[data-theme="dark"] .login-gate.is-landing .nr-tag-chip.tg-2{--tg-bg: rgba(70, 170, 157, .16); --tg-ink: #86D6CB; --tg-line: rgba(70, 170, 157, .32)}
+html[data-theme="dark"] .login-gate.is-landing .nr-tag-chip.tg-3{--tg-bg: rgba(143, 136, 234, .17); --tg-ink: #B8B2F3; --tg-line: rgba(143, 136, 234, .32)}
+html[data-theme="dark"] .login-gate.is-landing .nr-tag-chip.tg-4{--tg-bg: rgba(230, 135, 111, .15); --tg-ink: #F1A792; --tg-line: rgba(230, 135, 111, .32)}
+.login-gate.is-landing .nr-tag-x{width: 17px; height: 17px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: currentColor; opacity: .7; display: grid; place-items: center; cursor: pointer}
+.login-gate.is-landing .nr-tag-x:hover{opacity: 1; background: rgba(0, 0, 0, .06)}
+.login-gate.is-landing .nr-tag-quick-row{display: flex; flex-wrap: wrap; align-items: center; gap: 5px}
+.login-gate.is-landing .nr-tag-quick-label{color: var(--nr-muted); font-size: 10.5px; margin-right: 1px}
+.login-gate.is-landing .nr-quick-tag{
+  appearance: none; -webkit-appearance: none; height: 26px; padding: 0 9px; border: 1px solid var(--nr-line); border-radius: 7px;
+  background: var(--nr-bg); color: var(--nr-muted); font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: border-color .16s, background-color .16s, color .16s;
+}
+.login-gate.is-landing .nr-quick-tag:hover{border-color: var(--line-strong); color: var(--nr-ink)}
+.login-gate.is-landing .nr-quick-tag.is-on{border-color: var(--teal-line, rgba(28, 107, 102, .34)); background: var(--teal-soft); color: var(--teal-deep)}
+.login-gate.is-landing .nr-tag-add{display: flex; align-items: center; gap: 6px}
+.login-gate.is-landing .nr-tag-add .nr-input{flex: 1; min-width: 0; height: 32px; font-size: 11.5px}
+.login-gate.is-landing .nr-tag-add .nr-btn-outline{height: 32px; border-radius: 8px}
+.login-gate.is-landing .nr-textarea{height: auto; min-height: 56px; padding: 7px 10px; line-height: 1.5; resize: none; font-size: 12.5px}
+
+/* 底部操作条 */
+.login-gate.is-landing .nr-foot{
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none;
+  padding: 9px 20px; border-top: 1px solid var(--nr-line); background: var(--nr-bg);
+}
+.login-gate.is-landing .nr-foot-hint{margin: 0; color: var(--nr-muted); font-size: 11.5px; line-height: 1.4; transition: color .18s}
+.login-gate.is-landing .nr-foot-hint.is-dirty{color: var(--amber-deep, #9A6C12)}
+.login-gate.is-landing .nr-foot-hint.is-ok{color: var(--teal-deep)}
+.login-gate.is-landing .nr-foot-btns{display: flex; align-items: center; gap: 8px; flex: none}
+.login-gate.is-landing .nr-btn{
+  appearance: none; -webkit-appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  height: 36px; min-width: 64px; padding: 0 15px; border: 1px solid var(--nr-line); border-radius: 10px;
+  background: transparent; color: var(--nr-ink); font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer;
+  transition: border-color .18s, background-color .18s, opacity .18s;
+}
+.login-gate.is-landing .nr-btn:hover:not(:disabled){border-color: var(--line-strong)}
+.login-gate.is-landing .nr-btn:focus-visible{outline: 2px solid var(--teal); outline-offset: 2px}
+.login-gate.is-landing .nr-btn:disabled{opacity: .55; cursor: default}
+.login-gate.is-landing .nr-btn-primary{border-color: var(--nr-teal); background: var(--nr-teal); color: #fff; min-width: 78px}
+html[data-theme="dark"] .login-gate.is-landing .nr-btn-primary{color: #0E1A1C}
+.login-gate.is-landing .nr-btn-primary:hover:not(:disabled){border-color: var(--nr-teal); opacity: .92}
+
+/* 减少动态：关闭步骤条 / 文案过渡 */
+@media (prefers-reduced-motion: reduce){
+  .login-gate.is-landing .lp-steps-fill,
+  .login-gate.is-landing .lp-step-dot,
+  .login-gate.is-landing .lp-step-label,
+  .login-gate.is-landing .flow-texts p{transition: none !important}
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1100px){
+  .login-gate.is-landing .nr-model-options{grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 190px}
+}
+@media (max-width: 980px){
+  .login-gate.is-landing .section.flow{padding-block: 72px}
+  .login-gate.is-landing .nr-body{min-height: 0; padding: 10px 14px 0}
+  .login-gate.is-landing .nr-panels{display: block}
+  .login-gate.is-landing .nr-panel{display: flex; overflow: visible; padding: 3px 2px 12px}
+  .login-gate.is-landing .nr-panel.is-off{display: none}
+}
+@media (max-width: 760px){
+  .login-gate.is-landing .flow-head{margin-bottom: 24px}
+  .login-gate.is-landing .flow-head h2{font-size: 34px}
+  .login-gate.is-landing .flow-badge{vertical-align: .55em; margin-left: 8px; padding: 1px 7px; font-size: 11px}
+  .login-gate.is-landing .flow-lead{margin-top: 10px; font-size: 15.5px}
+  .login-gate.is-landing .lp-steps{--stp-dot: 28px; --stp-pad-top: 4px}
+  .login-gate.is-landing .lp-step-btn{min-height: 54px; gap: 4px; padding-left: 2px; padding-right: 2px}
+  .login-gate.is-landing .lp-step-dot{font-size: 11.5px}
+  .login-gate.is-landing .lp-step-label{font-size: 12px}
+  .login-gate.is-landing .flow-texts p{font-size: 14.5px}
+  .login-gate.is-landing .flow-stage{margin-top: 18px}
+  .login-gate.is-landing .flow-window{border-radius: 16px}
+  .login-gate.is-landing .flow-window-bar{height: 28px; line-height: 28px; padding: 0 60px; font-size: 10.5px; background:
+    radial-gradient(circle 4.5px at 14px 50%, #ff5f57 4px, transparent 4.5px),
+    radial-gradient(circle 4.5px at 28px 50%, #febc2e 4px, transparent 4.5px),
+    radial-gradient(circle 4.5px at 42px 50%, #28c840 4px, transparent 4.5px),
+    var(--flow-bar)}
+  .login-gate.is-landing .nr-head{padding: 10px 14px 8px}
+  .login-gate.is-landing .nr-head h3{font-size: 20px}
+  .login-gate.is-landing .nr-count{height: 24px; padding: 0 8px; font-size: 10px}
+  .login-gate.is-landing .nr-body{padding: 10px 12px 0}
+  .login-gate.is-landing .nr-tabs{gap: 4px; margin-bottom: 8px}
+  .login-gate.is-landing .nr-tab{height: 34px; padding: 0 5px; gap: 4px; font-size: 10px; border-radius: 9px}
+  .login-gate.is-landing .nr-tab-no{width: 16px; height: 16px; font-size: 9px}
+  .login-gate.is-landing .nr-panel{gap: 9px}
+  .login-gate.is-landing .nr-title h4{font-size: 15px}
+  .login-gate.is-landing .nr-grid2, .login-gate.is-landing .nr-grid3{grid-template-columns: 1fr; gap: 8px}
+  .login-gate.is-landing .nr-svc-row{grid-template-columns: 1fr}
+  .login-gate.is-landing .nr-cat{padding: 8px 9px; gap: 8px; min-height: 54px}
+  .login-gate.is-landing .nr-cat-ico{width: 28px; height: 28px; border-radius: 8px}
+  .login-gate.is-landing .nr-cat-txt small{display: none}
+  .login-gate.is-landing .nr-cat-txt b{font-size: 12.5px}
+  .login-gate.is-landing .nr-grid-mode{grid-template-columns: 1fr}
+  .login-gate.is-landing .nr-modes{grid-template-columns: 1fr; gap: 6px}
+  .login-gate.is-landing .nr-mode{min-height: 42px; align-items: center; padding: 7px 9px}
+  .login-gate.is-landing .nr-mode-txt{display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap}
+  .login-gate.is-landing .nr-mode-txt small{margin-top: 0}
+  .login-gate.is-landing .nr-shapes{grid-template-columns: 1fr}
+  .login-gate.is-landing .nr-statuses{grid-template-columns: repeat(2, minmax(0, 1fr))}
+  .login-gate.is-landing .nr-model-options{grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 200px}
+  .login-gate.is-landing .nr-foot-hint{display: none}
+  .login-gate.is-landing .nr-foot{justify-content: flex-end; padding: 9px 12px}
+  .login-gate.is-landing .nr-btn{height: 38px; padding: 0 13px}
+  .login-gate.is-landing .nr-recharge-item{grid-template-columns: minmax(0, 1fr) minmax(0, .85fr) 30px}
+  .login-gate.is-landing .nr-recharge-item .nr-r-note{grid-column: 1 / 3; grid-row: 2}
+  .login-gate.is-landing .nr-recharge-item .nr-r-del{grid-column: 3; grid-row: 1}
+}
+@media (max-width: 520px){
+  .login-gate.is-landing .nr-model-options{grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 6px}
+  .login-gate.is-landing .nr-mopt-body{height: 30px; padding: 0 5px; gap: 4px; font-size: 10px}
+  .login-gate.is-landing .nr-mopt .model-icon{width: 14px; height: 14px}
+  .login-gate.is-landing .nr-svc-menu{width: 100%}
+  .login-gate.is-landing .nr-name-row .nr-fetch-btn{height: 34px; padding: 0 9px; font-size: 11px}
+}

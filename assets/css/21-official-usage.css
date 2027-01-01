@@ -1,0 +1,84 @@
+/* =========================================================
+   Nest台账 · 21-official-usage.css
+   官方订阅 V2（2026-12-23）：
+   抬头档位 / 周期徽标、续费周期进度、用量形态说明、
+   手动用量块（窗口型双窗 / 订阅额度型周期额度 / 余额制累计余额）、
+   更新用量 / 额度 / 余额弹窗；浅色 + 深色 + 响应式。
+   ========================================================= */
+
+/* ---------- 抬头徽标 / 续费进度 / 用量形态 ---------- */
+.record-card .csub.of-sub { flex-wrap: wrap; row-gap: 4px; white-space: normal; overflow: visible; }
+.of-sub .mode-chip { flex: none; height: 19px; padding: 0 6px; font-size: 10px; }
+.of-sub-chips { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.of-sub > span:first-of-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.num .meter.of-cycle { --meter-fill: linear-gradient(90deg, #7FBDB6, var(--teal)); height: 4px; margin-top: 6px; }
+html[data-theme="dark"] .num .meter.of-cycle { --meter-fill: linear-gradient(90deg, #2F9388, #62C7BA); }
+.of-usage-row .shape-badge, .of-usage-row .usage-badge { flex: none; }
+.of-usage-note { min-width: 0; overflow: hidden; color: #4F5C69; font-size: 11px; line-height: 1.45; white-space: nowrap; text-overflow: ellipsis; }
+html[data-theme="dark"] .of-usage-note { color: var(--muted); }
+
+/* ---------- 手动用量块（卡片 band 之下 / access-block 之上；详情计费卡内） ---------- */
+.of-usage { margin-top: 12px; padding-top: 11px; border-top: 1px solid #D9E2EA; }
+html[data-theme="dark"] .of-usage { border-top-color: var(--line); }
+.of-usage-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.of-usage-title { display: inline-flex; align-items: center; gap: 5px; min-width: 0; color: #53606D; font-size: 11px; font-weight: 700; letter-spacing: .03em; line-height: 1.4; white-space: nowrap; }
+html[data-theme="dark"] .of-usage-title { color: var(--muted); }
+.of-usage-title .ico { width: 12px; height: 12px; color: var(--teal); flex: none; }
+.of-usage-head .quota-btn { height: 24px; flex: none; }
+.of-unit-chip { display: inline-flex; align-items: center; height: 17px; padding: 0 6px; border-radius: 5px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font-size: 10px; font-weight: 600; line-height: 1; letter-spacing: .01em; white-space: nowrap; max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+.of-qrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 5px; }
+.of-qrow .nval { margin-top: 0; min-width: 0; }
+.of-qrow .qtag { flex: none; }
+.of-qval { font-size: 21px; }
+.of-qmeter { height: 5px; margin-top: 5px; }
+.of-usage-meta { margin: 5px 0 0; color: #4F5C69; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+html[data-theme="dark"] .of-usage-meta { color: var(--muted); }
+.of-usage-foot { margin: 3px 0 0; color: #6A7583; font-size: 10.5px; line-height: 1.5; }
+html[data-theme="dark"] .of-usage-foot { color: var(--faint); }
+.of-usage-foot.is-stale { color: #8A5E12; font-weight: 600; }
+html[data-theme="dark"] .of-usage-foot.is-stale { color: #E8C176; }
+.of-usage-empty { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 8px 10px; border: 1px dashed var(--line-strong); border-radius: 9px; background: var(--surface-2); color: var(--muted); font-size: 11px; line-height: 1.5; }
+.of-win { margin-top: 8px; }
+.of-win-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.of-win-name { color: #33404C; font-size: 11.5px; font-weight: 700; line-height: 1.45; }
+html[data-theme="dark"] .of-win-name { color: var(--ink-2); }
+.of-win-right { display: inline-flex; align-items: center; gap: 5px; flex: none; }
+.of-win-val { color: #1C2731; font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.45; }
+html[data-theme="dark"] .of-win-val { color: var(--ink); }
+.of-win-missing { color: var(--faint); font-size: 11px; font-weight: 500; }
+.of-win .meter { height: 5px; margin-top: 4px; }
+.record-card.is-terminal .of-usage { filter: grayscale(1); opacity: .72; }
+
+/* 卡片数字带：余额制文字值 / 周期进度条 */
+.record-card .num .meter.of-cycle + .nsub { margin-top: 3px; }
+
+/* ---------- 表格视图：官方订阅额度列 ---------- */
+.of-cell-win { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 3px; color: var(--text-2); font-size: 10.5px; line-height: 1.45; }
+.of-cell-win b { color: var(--ink-2); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+html[data-theme="dark"] .of-cell-win b { color: var(--ink); }
+.quota-balance.no-cur { padding-left: 0; }
+.detail-fact dd .shape-badge { vertical-align: middle; }
+.detail-meta .mode-chip { flex: none; height: 20px; }
+
+/* ---------- 更新用量 / 额度 / 余额弹窗 ---------- */
+.of-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 10px; }
+.of-form-grid[hidden] { display: none; }
+.of-form-full { grid-column: 1 / -1; }
+.qd-preview[hidden] { display: none; }
+.modal-official-usage .qd-body .input { height: 38px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.modal-official-usage .qd-body select.input { font-size: 12px; font-weight: 600; }
+.modal-official-usage .field-label { font-size: 11.5px; margin-bottom: 4px; gap: 4px; }
+.modal-official-usage .qd-shell { min-height: 0; }
+.modal-official-usage .qd-body .field-error { display: flex; }
+.modal-official-usage .qd-body .field-error[hidden] { display: none; }
+.modal-official-usage .qd-body label.field { display: block; }
+.modal-official-usage .qd-preview { margin-top: 9px; }
+
+/* ---------- 响应式与动效 ---------- */
+@media (max-width: 640px) {
+  .of-form-grid { grid-template-columns: 1fr; }
+  .of-sub .mode-chip { height: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .of-usage, .of-usage * { transition: none !important; animation: none !important; }
+}

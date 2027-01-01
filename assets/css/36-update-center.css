@@ -1,0 +1,383 @@
+/* =========================================================
+   Nest台账 · 36-update-center.css
+   设置页「更新与公告」卡片（.upd-zone）与全局公告横幅（.upd-announce）
+   设计语言：雾光台账 v2（浅色 + html[data-theme="dark"] 深色覆盖）
+   ========================================================= */
+
+.upd-zone {
+  margin-top: 18px;
+}
+.upd-zone[hidden],
+.upd-zone [hidden],
+.upd-announce[hidden] {
+  display: none !important;
+}
+
+.upd-head {
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.upd-check-btn {
+  flex: none;
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease, opacity .16s ease;
+}
+
+.upd-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 10px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.upd-meta strong {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+
+.upd-docker-note {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid #E5C98A;
+  border-left: 3px solid var(--amber);
+  border-radius: 10px;
+  background: var(--amber-soft);
+  color: var(--amber-deep);
+  font-size: 12.5px;
+  line-height: 1.7;
+  word-break: break-word;
+}
+
+.upd-status {
+  margin: 0 0 10px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.7;
+  word-break: break-word;
+}
+
+.upd-latest {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: 13px;
+}
+.upd-latest-ver {
+  color: var(--ink);
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+.upd-package-meta {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.upd-package-url {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  word-break: break-all;
+}
+
+/* ---------- 卡片内公告 ---------- */
+.upd-card-ann {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--blue-line);
+  border-left: 3px solid var(--blue);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.upd-card-ann-label {
+  flex: none;
+  color: var(--blue-deep);
+  font-weight: 700;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.upd-card-ann-text {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.upd-card-ann.upd-level-info {
+  border-color: var(--blue-line);
+  border-left-color: var(--blue);
+  background: var(--blue-soft);
+}
+.upd-card-ann.upd-level-info .upd-card-ann-label { color: var(--blue-deep); }
+.upd-card-ann.upd-level-warn {
+  border-color: #E5C98A;
+  border-left-color: var(--amber);
+  background: var(--amber-soft);
+}
+.upd-card-ann.upd-level-warn .upd-card-ann-label { color: var(--amber-deep); }
+.upd-card-ann.upd-level-critical {
+  border-color: var(--coral-line);
+  border-left-color: var(--coral);
+  background: var(--coral-soft);
+}
+.upd-card-ann.upd-level-critical .upd-card-ann-label { color: var(--coral-deep); }
+
+/* ---------- 全局公告横幅（main.content 首位，全宽卡片） ---------- */
+.upd-announce {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--blue-line);
+  border-left: 3px solid var(--blue);
+  border-radius: 12px;
+  background: var(--blue-soft);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.65;
+  box-shadow: 0 1px 2px rgba(28, 29, 31, .03);
+}
+.upd-announce.upd-level-info {
+  border-color: var(--blue-line);
+  border-left-color: var(--blue);
+  background: var(--blue-soft);
+  color: var(--ink);
+}
+.upd-announce.upd-level-warn {
+  border-color: #E5C98A;
+  border-left-color: var(--amber);
+  background: var(--amber-soft);
+  color: var(--ink);
+}
+.upd-announce.upd-level-critical {
+  border-color: var(--coral-line);
+  border-left-color: var(--coral);
+  background: var(--coral-soft);
+  color: var(--ink);
+}
+.upd-announce-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  min-width: 0;
+  flex: 1;
+}
+.upd-announce-close {
+  flex: none;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease, opacity .16s ease;
+}
+.upd-announce-close:hover {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.upd-announce-close:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+/* =========================================================
+   深色覆盖
+   ========================================================= */
+html[data-theme="dark"] .upd-zone .upd-meta {
+  color: var(--muted);
+}
+html[data-theme="dark"] .upd-zone .upd-meta strong,
+html[data-theme="dark"] .upd-latest-ver {
+  color: var(--ink);
+}
+html[data-theme="dark"] .upd-docker-note {
+  background: rgba(217, 168, 74, .14);
+  border-color: rgba(217, 168, 74, .38);
+  border-left-color: var(--amber);
+  color: #E8C176;
+}
+html[data-theme="dark"] .upd-status,
+html[data-theme="dark"] .upd-latest {
+  color: var(--text);
+}
+html[data-theme="dark"] .upd-package-url {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--muted);
+}
+html[data-theme="dark"] .upd-card-ann {
+  border-color: var(--blue-line);
+  border-left-color: var(--blue);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+html[data-theme="dark"] .upd-card-ann.upd-level-info {
+  background: rgba(111, 148, 240, .16);
+  border-color: rgba(111, 148, 240, .32);
+  border-left-color: var(--blue);
+}
+html[data-theme="dark"] .upd-card-ann.upd-level-info .upd-card-ann-label { color: #A3BCF7; }
+html[data-theme="dark"] .upd-card-ann.upd-level-warn {
+  background: rgba(217, 168, 74, .16);
+  border-color: rgba(217, 168, 74, .38);
+  border-left-color: var(--amber);
+}
+html[data-theme="dark"] .upd-card-ann.upd-level-warn .upd-card-ann-label { color: #E8C176; }
+html[data-theme="dark"] .upd-card-ann.upd-level-critical {
+  background: rgba(230, 135, 111, .15);
+  border-color: rgba(230, 135, 111, .32);
+  border-left-color: var(--coral);
+}
+html[data-theme="dark"] .upd-card-ann.upd-level-critical .upd-card-ann-label { color: #F1A792; }
+html[data-theme="dark"] .upd-announce {
+  background: var(--surface-2);
+  border-color: var(--line);
+  border-left-color: var(--blue);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+}
+html[data-theme="dark"] .upd-announce.upd-level-info {
+  background: rgba(111, 148, 240, .16);
+  border-color: rgba(111, 148, 240, .32);
+  border-left-color: var(--blue);
+  color: var(--ink);
+}
+html[data-theme="dark"] .upd-announce.upd-level-warn {
+  background: rgba(217, 168, 74, .16);
+  border-color: rgba(217, 168, 74, .38);
+  border-left-color: var(--amber);
+  color: var(--ink);
+}
+html[data-theme="dark"] .upd-announce.upd-level-critical {
+  background: rgba(230, 135, 111, .15);
+  border-color: rgba(230, 135, 111, .32);
+  border-left-color: var(--coral);
+  color: var(--ink);
+}
+html[data-theme="dark"] .upd-announce-close {
+  background: #18212C;
+  border-color: var(--line-strong);
+  color: var(--ink-2);
+}
+html[data-theme="dark"] .upd-announce-close:hover {
+  background: #1D2836;
+  border-color: #3B4B5E;
+  color: var(--ink);
+}
+
+/* =========================================================
+   响应式与减弱动效
+   ========================================================= */
+@media (max-width: 640px) {
+  .upd-head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .upd-check-btn {
+    width: 100%;
+  }
+  .upd-meta {
+    gap: 6px;
+  }
+  .upd-announce {
+    flex-wrap: wrap;
+  }
+  .upd-announce-close {
+    align-self: flex-end;
+  }
+  .upd-card-ann {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .upd-zone,
+  .upd-zone *,
+  .upd-announce,
+  .upd-announce * {
+    transition: none !important;
+  }
+}
+
+/* =========================================================
+   H2 执行区（下载准备 / 立即更新 / 回滚）
+   ========================================================= */
+.upd-actions {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.upd-action-btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.upd-action-btns .btn {
+  flex: none;
+  transition: color .18s ease, background-color .18s ease, border-color .18s ease, opacity .18s ease;
+}
+.upd-action-btns .btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.upd-apply-btn,
+.upd-rollback-btn {
+  margin-left: 0;
+}
+.upd-step-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-2, #555);
+  word-break: break-word;
+}
+html[data-theme="dark"] .upd-actions {
+  border-top-color: var(--line);
+}
+html[data-theme="dark"] .upd-step-note {
+  color: var(--ink-2);
+}
+@media (max-width: 640px) {
+  .upd-action-btns {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .upd-action-btns .btn {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .upd-action-btns,
+  .upd-action-btns * {
+    transition: none !important;
+  }
+}

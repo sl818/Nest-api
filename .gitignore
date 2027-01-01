@@ -1,0 +1,30 @@
+# 部署配置与密钥（严禁提交）
+config.php
+nest.config.php
+
+# 运行时数据（仅本地 SQLite 调试会用到）
+data/
+*.sqlite
+*.sqlite3
+*.db
+
+# 打包产物与本地备份
+*.zip
+index.local-backup-*.html
+
+# 工具与编辑器目录
+.workbuddy/
+.idea/
+.vscode/
+
+# 系统与临时文件
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+
+# 测试依赖
+node_modules/
+install.token
+install.lock
+.env

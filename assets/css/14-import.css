@@ -1,0 +1,117 @@
+/* =========================================================
+   Nest台账 · 14-import.css
+   导入与导出页：导入方式、拖拽区、导出与同步状态
+   ========================================================= */
+.imp-grid { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); gap: 16px; align-items: start; }
+.imp-col { display: grid; gap: 14px; min-width: 0; }
+.opt {
+  display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  width: 100%; margin-top: 10px; padding: 10px 12px; border: 1px solid #E7EDF4; border-radius: 12px;
+  background: #FFFFFF; text-align: left; transition: border-color .16s, background .16s;
+}
+.opt:first-of-type { margin-top: 12px; }
+.opt:hover { border-color: #C4D8E6; background: #FBFDFE; }
+.opt-ico { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--surface-3); color: #55616D; }
+.opt-ico.teal { background: var(--teal-soft); color: var(--teal); }
+.opt-ico.blue { background: var(--blue-soft); color: var(--blue); }
+.opt-ico.violet { background: var(--violet-soft); color: var(--violet); }
+.opt-ico .ico { width: 17px; height: 17px; }
+.opt strong { display: block; font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.45; }
+.opt small { display: block; margin-top: 1px; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+.opt > .ico { width: 14px; height: 14px; color: #A0AAB6; }
+
+.drop {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 100%; padding: 26px 18px 25px; border: 1.5px dashed #B9D6D3; border-radius: 16px;
+  background: linear-gradient(160deg, #F6FBFA 0%, #F1F5FE 100%); text-align: center;
+  transition: border-color .16s, background .16s;
+}
+.drop:hover, .drop.is-over { border-color: var(--teal); background: linear-gradient(160deg, #F1FAF8 0%, #ECF2FE 100%); }
+.drop-ico {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
+  background: #FFFFFF; border: 1px solid #DBE6F0; color: var(--teal); box-shadow: 0 1px 2px rgba(28, 29, 31, .04);
+}
+.drop-ico .ico { width: 18px; height: 18px; }
+.drop strong { margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--ink); }
+.drop span { margin-top: 3px; font-size: 12px; color: var(--muted); }
+.drop u { color: var(--teal); font-weight: 700; text-decoration: none; }
+.drop em { display: inline-block; margin-top: 8px; font-size: 10.5px; font-style: normal; color: #9AA4B0; font-family: var(--font-mono); }
+
+.sync-card {
+  display: flex; align-items: center; gap: 12px; padding: 16px 18px;
+  background: #FFFFFF; border: 1px solid var(--line); border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(28, 29, 31, .03), 0 16px 34px -30px rgba(48, 96, 144, .4);
+}
+.sync-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; flex: none; background: #E7F5EF; color: #1F8A68; }
+.sync-ico .ico { width: 18px; height: 18px; }
+.sync-card.is-error .sync-ico { background: var(--coral-soft); color: var(--coral-deep); }
+.sync-card.is-busy .sync-ico { background: var(--blue-soft); color: var(--blue); }
+.sync-txt { min-width: 0; }
+.sync-txt strong { display: block; font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.4; }
+.sync-txt small { display: block; margin-top: 1px; font-size: 11.5px; color: var(--muted); }
+.imp-col .panel .note-p + .note-p { margin-top: 6px; }
+
+html[data-theme="dark"] .opt { background: var(--surface); border-color: #27323F; }
+html[data-theme="dark"] .opt:hover { border-color: #3B4E62; background: #1A2430; }
+html[data-theme="dark"] .opt-ico:not(.teal):not(.blue):not(.violet) { color: #A9B5C4; }
+html[data-theme="dark"] .drop { border-color: #2F5C58; background: linear-gradient(160deg, rgba(46, 110, 104, .2) 0%, rgba(66, 96, 190, .14) 100%); }
+html[data-theme="dark"] .drop:hover, html[data-theme="dark"] .drop.is-over { border-color: var(--teal); background: linear-gradient(160deg, rgba(46, 110, 104, .28) 0%, rgba(66, 96, 190, .2) 100%); }
+html[data-theme="dark"] .drop-ico { background: #18212C; border-color: #2D3A4A; color: #86D6CB; }
+html[data-theme="dark"] .drop em { color: #6E7B8C; }
+html[data-theme="dark"] .sync-card { background: var(--surface); border-color: var(--line); }
+html[data-theme="dark"] .sync-ico { background: rgba(47, 150, 116, .22); color: #6FD2AD; }
+html[data-theme="dark"] .sync-card.is-error .sync-ico { background: rgba(230, 135, 111, .16); color: #F1A792; }
+html[data-theme="dark"] .sync-card.is-busy .sync-ico { background: rgba(111, 148, 240, .16); color: #A3BCF7; }
+
+/* =========================================================
+   导出 / 解锁加密备份弹窗
+   ========================================================= */
+dialog.modal-export { width: min(560px, calc(100vw - 32px)); }
+dialog.modal-unlock { width: min(480px, calc(100vw - 32px)); }
+.export-lead { margin: 2px 0 14px; color: var(--text-2); font-size: 12.5px; line-height: 1.65; }
+.export-login-field { margin-top: 14px; }
+.export-format { margin: 16px 0 0; }
+.export-format-options .cat-option-body { min-height: 58px; }
+.export-format-options .cat-option-text small { display: block; }
+#exportPassWrap { margin-top: 14px; }
+#exportPassWrap .field-hint { margin-top: 8px; }
+.export-plain-warn {
+  margin-top: 14px; padding: 11px 12px; border: 1px solid var(--coral-line);
+  border-radius: 11px; background: var(--coral-soft);
+}
+.export-plain-warn[hidden], #exportPassWrap[hidden] { display: none; }
+.export-warn-text { margin: 0; color: var(--coral-deep); font-size: 12px; font-weight: 600; line-height: 1.6; }
+.export-ack {
+  display: flex; align-items: flex-start; gap: 8px; margin-top: 8px;
+  color: var(--coral-deep); font-size: 12px; font-weight: 600; line-height: 1.5; cursor: pointer;
+}
+.export-ack input { flex: none; width: 15px; height: 15px; margin: 1px 0 0; accent-color: var(--coral); cursor: pointer; }
+.modal-export .modal-body > .field-hint { margin-top: 10px; }
+.modal-export .modal-body > .field-error[hidden], .modal-unlock .field-error[hidden] { display: none; }
+.modal-unlock .import-file { margin-top: 2px; }
+
+/* 覆盖恢复禁用态 + 可行动提示（未导出 / 导出后数据已变更） */
+.import-option:disabled,
+.import-option:disabled:hover {
+  cursor: not-allowed; opacity: .56; border-color: var(--line); background: var(--surface-2);
+  box-shadow: none; transform: none;
+}
+.import-option:disabled .import-option-arrow,
+.import-option:disabled:hover .import-option-arrow { color: var(--faint); transform: none; }
+.import-guard {
+  margin: 0; padding: 9px 11px; border: 1px solid #E8D2A2; border-radius: 10px;
+  background: var(--amber-soft); color: var(--amber-deep); font-size: 11.5px; line-height: 1.6;
+}
+.import-guard[hidden] { display: none; }
+html[data-theme="dark"] .import-guard { border-color: rgba(217, 168, 74, .32); }
+html[data-theme="dark"] .import-option:disabled,
+html[data-theme="dark"] .import-option:disabled:hover { background: var(--surface-2); border-color: var(--line); }
+
+@media (max-width: 620px) {
+  .export-format-options { grid-template-columns: 1fr; }
+  .export-format-options .cat-option-body { min-height: 52px; }
+}
+
+@media (max-width: 960px) {
+  .imp-grid { grid-template-columns: 1fr; }
+}

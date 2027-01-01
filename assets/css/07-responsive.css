@@ -1,0 +1,86 @@
+/* =========================================================
+   Nest台账 · 07-responsive.css
+   全局响应式兜底（弹窗表单、向导、模型选择）与动效约束
+   说明：外壳 / 工作台 / 导入 / 账户 / 卡片的断点写在各自模块样式内
+   ========================================================= */
+
+/* ---------- 弹窗与表单（全局） ---------- */
+@media (max-width: 700px) {
+  .modal-head { padding: 18px 20px 12px; }
+  .modal-body { padding: 4px 20px 8px; }
+  .modal-foot { padding: 12px 20px 16px; }
+  .modal-foot .foot-hint { display: none; }
+}
+@media (max-width: 640px) {
+  .btn { height: 38px; padding: 0 13px; }
+  .btn-primary { padding: 0 14px; }
+  .btn-compact-mobile { width: 38px; padding: 0; }
+  .btn-compact-mobile .btn-label { display: none; }
+  .btn-label-long { display: none; }
+  .btn-label-short { display: inline; }
+  .model-options { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 190px; }
+  .form-grid { grid-template-columns: 1fr; gap: 14px; }
+  .span-2 { grid-column: auto; }
+  .relay-fields { grid-template-columns: 1fr; grid-column: auto; gap: 14px; }
+  .form-divider { margin: 18px 0 13px; }
+  .cat-options { gap: 8px; }
+  .modal-form .foot-actions { flex: 1; }
+  .modal-form .foot-actions .btn { flex: 1; }
+  .modal-foot { flex-wrap: wrap; }
+  .status-opt-body { height: 42px; }
+}
+@media (max-width: 520px) {
+  .cat-option-body { min-height: 54px; gap: 8px; padding: 10px; }
+  .cat-option-icon { width: 32px; height: 32px; border-radius: 9px; }
+  .cat-option-text small { display: none; }
+  .status-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .model-options { grid-template-columns: 1fr; max-height: 222px; }
+  .service-row { grid-template-columns: 1fr; }
+  .modal-head h2 { font-size: 20px; }
+  .modal-head { padding: 17px 18px 11px; }
+  .modal-body { padding: 4px 18px 8px; }
+  .modal-foot { padding: 12px 18px 15px; }
+  .confirm-body { padding: 23px 20px 4px; }
+  .import-option { gap: 10px; padding: 11px; }
+  .import-file { padding: 10px 11px; }
+  .empty-state { padding: 36px 18px 40px; }
+  .toast-region { top: 68px; right: 10px; max-width: calc(100vw - 20px); }
+}
+@media (max-width: 380px) {
+  .btn { height: 36px; }
+  .btn-primary { padding: 0 11px; font-size: 12.5px; }
+  .status-pill { gap: 4px; padding: 3px 7px 3px 6px; font-size: 10.5px; }
+}
+@media (max-width: 340px) {
+  .model-options { grid-template-columns: 1fr; }
+  .model-chip > span { max-width: 150px; }
+  .cat-option-body { gap: 6px; padding: 9px 8px; }
+  .cat-option-icon { width: 28px; height: 28px; border-radius: 8px; }
+  .cat-option-icon svg { width: 16px; height: 16px; }
+  .radio-mark { width: 16px; height: 16px; }
+  .cat-option-text strong { font-size: 13px; white-space: nowrap; }
+  .sort-box select { padding: 0 25px 0 10px; font-size: 12px; text-overflow: ellipsis; }
+  .sort-box svg { right: 8px; }
+  .tools { gap: 6px; }
+  .view-btn { padding: 0 8px; }
+}
+
+/* =========================================================
+   动效：只允许 transform / opacity / 颜色过渡，尊重 prefers-reduced-motion
+   ========================================================= */
+@keyframes riseIn { from { opacity: .32; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes toastIcon { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .empty-art { animation: emptyFloat 5.2s ease-in-out infinite; }
+}
+@keyframes emptyFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

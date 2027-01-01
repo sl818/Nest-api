@@ -1,0 +1,91 @@
+# Nest-API（Nest 台账）容器编排
+#
+# 使用前请先在 shell 中导出数据库变量（不要写 .env 文件，也不要把密码写进本文件）：
+#   必填：MYSQL_ROOT_PASSWORD、MYSQL_PASSWORD
+#   可选：MYSQL_DATABASE（默认 nest_ledger）、MYSQL_USER（默认 nest_ledger）、NEST_HTTP_PORT（默认 8080）
+# 起栈：docker compose up -d --build
+# 首次起栈后需按 DOCKER.md 走一次浏览器安装向导（/install/）。
+
+name: nest-ledger
+
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请先在 shell 中设置 MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-nest_ledger}
+      MYSQL_USER: ${MYSQL_USER:-nest_ledger}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?请先在 shell 中设置 MYSQL_PASSWORD}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - nest_db:/var/lib/mysql
+    healthcheck:
+      test: ['CMD-SHELL', 'MYSQL_PWD="$$MYSQL_ROOT_PASSWORD" mysqladmin ping -h 127.0.0.1 -uroot --silent']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  app:
+    image: nest-ledger-app:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: app
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+    volumes:
+      - nest_site:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "$$s=@fsockopen('127.0.0.1',9000,$$e,$$m,2);exit($$s?0:1);"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  web:
+    image: nest-ledger-web:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: web
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:${NEST_HTTP_PORT:-8080}:80"
+    volumes:
+      - nest_site:/var/www/html:ro
+    depends_on:
+      app:
+        condition: service_healthy
+
+  notifier:
+    image: nest-ledger-app:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: app
+    restart: unless-stopped
+    command: ["notifier"]
+    environment:
+      TZ: Asia/Shanghai
+    volumes:
+      - nest_site:/var/www/html:ro
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  nest_db:
+    name: nest_db
+  nest_site:
+    name: nest_site

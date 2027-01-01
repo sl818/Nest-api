@@ -1,0 +1,704 @@
+/* =========================================================
+   Nest台账 · 09-landing.css
+   登录闸门落地页（雾光台账 v2 + 深色｜云端实例登录即用 · 开源可自托管）
+   仅当 #loginGate 带 .is-landing 时生效；全部选择器限定在 .login-gate.is-landing 下，
+   复用 01-base.css 令牌，不污染主应用 .btn / .ico / .field 等基础样式。
+   ========================================================= */
+
+/* ---------- 闸门容器：全屏滚动 + 落地页作用域令牌 ---------- */
+.login-gate.is-landing {
+  display: block;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--lp-page-grad);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+  --faint: #626E7B;
+  --grid-line: rgba(28, 46, 68, .055);
+  --grad-line: linear-gradient(90deg, #46AA9D 0%, #6E8FE8 54%, #F0B199 100%);
+  --shadow-soft: 0 1px 2px rgba(22, 32, 45, .05), 0 20px 44px -32px rgba(36, 78, 120, .42);
+  --shadow-win: 0 1px 2px rgba(22, 32, 45, .07), 0 34px 70px -38px rgba(22, 48, 84, .5), 0 10px 22px -14px rgba(22, 48, 84, .18);
+  /* 浅色冷白偏浅蓝渐变（不换色相、不加暖色）；深色模式回落到原有深色令牌 */
+  --lp-page-grad: linear-gradient(180deg, #F1F6FC 0%, #F5F8FC 36%, #ECF3FB 100%);
+  --lp-card-grad: linear-gradient(180deg, #FDFEFF 0%, #F3F8FE 100%);
+  --lp-card-grad-soft: linear-gradient(180deg, #FCFDFF 0%, #F1F7FE 100%);
+  --lp-section-grad: linear-gradient(180deg, #ECF3FA 0%, #E5EEF9 52%, #ECF3FB 100%);
+  --lp-nav-bg: #F1F6FC;
+  --lp-tint: #F2F8FE;
+}
+html[data-theme="dark"] .login-gate.is-landing {
+  color-scheme: dark;
+  --faint: #8A96A6;
+  --grid-line: rgba(255, 255, 255, .055);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, .3), 0 24px 50px -34px rgba(0, 0, 0, .7);
+  --shadow-win: 0 1px 2px rgba(0, 0, 0, .4), 0 40px 80px -40px rgba(0, 0, 0, .8), 0 12px 26px -16px rgba(0, 0, 0, .5);
+  --lp-page-grad: var(--canvas);
+  --lp-card-grad: var(--surface);
+  --lp-card-grad-soft: var(--surface);
+  --lp-section-grad: #101822;
+  --lp-nav-bg: var(--canvas);
+  --lp-tint: var(--surface);
+}
+.login-gate.is-landing .landing-shell { position: relative; z-index: 1; width: 100%; }
+.login-gate.is-landing .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+.login-gate.is-landing .ico { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.login-gate.is-landing a { color: inherit; text-decoration: none; }
+.login-gate.is-landing button { font-family: inherit; cursor: pointer; }
+.login-gate.is-landing img, .login-gate.is-landing svg { display: block; }
+.login-gate.is-landing h1, .login-gate.is-landing h2, .login-gate.is-landing h3,
+.login-gate.is-landing h4, .login-gate.is-landing p, .login-gate.is-landing ul, .login-gate.is-landing ol { margin: 0; }
+.login-gate.is-landing ul, .login-gate.is-landing ol { padding: 0; list-style: none; }
+.login-gate.is-landing code { font-family: var(--font-mono); }
+.login-gate.is-landing :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 6px; }
+.login-gate.is-landing [hidden] { display: none !important; }
+.login-gate.is-landing ::selection { background: rgba(28, 107, 102, .2); }
+.login-gate.is-landing .lp-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+
+/* ---------- 背景极光（不固定，随页面滚动） ---------- */
+.login-gate.is-landing .aura{position:absolute;inset:0 0 auto 0;height:1080px;z-index:0;pointer-events:none;overflow:hidden;
+  background:
+    radial-gradient(760px 540px at 6% -8%, rgba(128,182,178,.42) 0%, rgba(168,206,203,.2) 42%, transparent 68%),
+    radial-gradient(780px 500px at 96% -6%, rgba(186,206,248,.52) 0%, rgba(210,222,250,.24) 40%, transparent 68%),
+    radial-gradient(640px 440px at 2% 52%, rgba(214,203,242,.2) 0%, transparent 70%),
+    radial-gradient(600px 420px at 98% 38%, rgba(247,214,198,.36) 0%, transparent 70%);
+}
+html[data-theme="dark"] .login-gate.is-landing .aura{
+  background:
+    radial-gradient(760px 540px at 6% -8%, rgba(44,128,120,.28) 0%, rgba(44,128,120,.1) 42%, transparent 68%),
+    radial-gradient(780px 500px at 96% -6%, rgba(64,92,182,.3) 0%, rgba(64,92,182,.1) 40%, transparent 68%),
+    radial-gradient(640px 440px at 2% 52%, rgba(96,80,160,.18) 0%, transparent 70%),
+    radial-gradient(600px 420px at 98% 38%, rgba(160,96,74,.16) 0%, transparent 70%);
+}
+
+/* ---------- 按钮 ---------- */
+.login-gate.is-landing .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border:1px solid transparent;border-radius:10px;
+  font:inherit;font-size:13.5px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;
+  transition:transform .16s var(--ease),background .16s,border-color .16s,box-shadow .16s,color .16s}
+.login-gate.is-landing .btn:active{transform:translateY(1px)}
+.login-gate.is-landing .btn .ico{width:15px;height:15px}
+.login-gate.is-landing .btn-primary{background:linear-gradient(180deg,#247E77 0%,#1C6B66 55%,#155650 100%);color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 20px -12px rgba(19,79,75,.72)}
+.login-gate.is-landing .btn-primary:hover{background:linear-gradient(180deg,#28817A 0%,#1F746F 55%,#175E57 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 14px 24px -12px rgba(19,79,75,.75)}
+html[data-theme="dark"] .login-gate.is-landing .btn-primary{background:linear-gradient(180deg,#4BB1A2,#389C90);color:#06201C;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 12px 22px -14px rgba(0,0,0,.8)}
+html[data-theme="dark"] .login-gate.is-landing .btn-primary:hover{background:linear-gradient(180deg,#5BBFAF,#34998E)}
+.login-gate.is-landing .btn-ghost{background: var(--lp-card-grad-soft);border-color:var(--line);color:var(--ink);box-shadow:0 1px 2px rgba(22,32,45,.05)}
+.login-gate.is-landing .btn-ghost:hover{border-color:var(--line-strong);background:var(--surface-2)}
+.login-gate.is-landing .btn-lg{height:48px;padding:0 20px;border-radius:11px;font-size:14.5px}
+.login-gate.is-landing .btn-sm{height:34px;padding:0 13px;border-radius:9px;font-size:12.5px}
+.login-gate.is-landing .btn-block{width:100%;height:46px;border-radius:11px;font-size:14.5px}
+.login-gate.is-landing .btn-light{background:#F2F8F5;color:#0F2F28;box-shadow:0 12px 26px -16px rgba(0,0,0,.65)}
+.login-gate.is-landing .btn-light:hover{background:#FFFFFF}
+.login-gate.is-landing .icon-btn{display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--muted);transition:background .16s,color .16s,border-color .16s}
+.login-gate.is-landing .icon-btn:hover{background: var(--lp-card-grad-soft);border-color:var(--line);color:var(--ink)}
+.login-gate.is-landing .icon-btn .ico{width:17px;height:17px}
+html[data-theme="dark"] .login-gate.is-landing #lpTheme .ic-sun{display:none}
+html:not([data-theme="dark"]) .login-gate.is-landing #lpTheme .ic-moon{display:none}
+
+/* ---------- 顶栏（滚动吸顶：首屏透明，滚动后显示底色与分隔线） ---------- */
+.login-gate.is-landing .nav{position:sticky;top:0;left:0;right:0;z-index:60;background:transparent;border-bottom:1px solid transparent;transition:background-color .2s,border-color .2s}
+.login-gate.is-landing .nav.is-scrolled{background:var(--lp-nav-bg);border-bottom-color:var(--line)}
+.login-gate.is-landing .nav-in{position:relative;display:flex;align-items:center;gap:24px;width:100%;max-width:1360px;height:86px;margin:0 auto;padding:0 60px}
+.login-gate.is-landing .brand{display:inline-flex;align-items:center;gap:10px;flex:none;min-height:44px}
+.login-gate.is-landing .brand-logo{display:block;width:34px;height:34px;border-radius:10px;flex:none;object-fit:contain}
+.login-gate.is-landing .brand-text{display:flex;flex-direction:column;gap:2px;line-height:1}
+.login-gate.is-landing .brand-text strong{font-size:18px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+.login-gate.is-landing .brand-text em{font-style:normal;font-family:var(--font-mono);font-size:8px;letter-spacing:.2em;color:var(--faint)}
+.login-gate.is-landing .nav-links{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px}
+.login-gate.is-landing .nav-links a{padding:9px 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--ink-2);white-space:nowrap;transition:color .16s,background .16s}
+.login-gate.is-landing .nav-links a:hover{color:var(--ink);background:rgba(255,255,255,.58)}
+html[data-theme="dark"] .login-gate.is-landing .nav-links a:hover{color:var(--ink);background:rgba(255,255,255,.07)}
+.login-gate.is-landing .nav-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.login-gate.is-landing .nav .icon-btn{width:40px;height:40px;border-radius:999px;border:1px solid rgba(20,48,48,.1);background:rgba(255,255,255,.56);color:var(--ink-2);transition:background .16s,border-color .16s,color .16s}
+.login-gate.is-landing .nav .icon-btn:hover{background:#fff;border-color:rgba(20,48,48,.18);color:var(--ink)}
+html[data-theme="dark"] .login-gate.is-landing .nav .icon-btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:var(--ink-2)}
+html[data-theme="dark"] .login-gate.is-landing .nav .icon-btn:hover{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.2);color:var(--ink)}
+.login-gate.is-landing .nav-gh{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 8px;border-radius:999px;font-size:13px;font-weight:600;color:var(--ink-2);transition:color .16s,background .16s}
+.login-gate.is-landing .nav-gh:hover{color:var(--ink);background:rgba(255,255,255,.58)}
+html[data-theme="dark"] .login-gate.is-landing .nav-gh:hover{background:rgba(255,255,255,.07)}
+.login-gate.is-landing .nav-gh .ico{width:18px;height:18px}
+.login-gate.is-landing .nav-login{height:38px;padding:0 18px;border-radius:999px;font-size:13px}
+.login-gate.is-landing .nav-menu-btn{display:none}
+.login-gate.is-landing .nav-menu-btn .ic-close{display:none}
+.login-gate.is-landing .nav-menu-btn[aria-expanded="true"]{background:#fff;border-color:rgba(20,48,48,.16);color:var(--ink)}
+.login-gate.is-landing .nav-menu-btn[aria-expanded="true"] .ic-open{display:none}
+.login-gate.is-landing .nav-menu-btn[aria-expanded="true"] .ic-close{display:block}
+html[data-theme="dark"] .login-gate.is-landing .nav-menu-btn[aria-expanded="true"]{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2)}
+.login-gate.is-landing .nav-menu{position:absolute;left:24px;right:24px;top:calc(100% - 4px);z-index:70;padding:8px 16px;border:1px solid var(--line);border-radius:22px;background: var(--lp-card-grad-soft);box-shadow:0 2px 6px rgba(18,48,46,.06),0 28px 60px -28px rgba(18,48,46,.42)}
+html[data-theme="dark"] .login-gate.is-landing .nav-menu{background:#151E29;border-color:rgba(255,255,255,.1);box-shadow:0 2px 6px rgba(0,0,0,.4),0 28px 60px -28px rgba(0,0,0,.75)}
+.login-gate.is-landing .nav-menu a{display:flex;align-items:center;min-height:54px;padding:0 8px;border-radius:12px;color:var(--ink);font-size:16px;font-weight:600;transition:background .16s,color .16s}
+.login-gate.is-landing .nav-menu a:hover{background:var(--surface-3);color:var(--ink)}
+
+/* ---------- 首屏（居中大标题 + 胶囊按钮 + 产品截图） ---------- */
+.login-gate.is-landing .hero{position:relative;overflow:hidden;margin-top:-86px;padding:0 0 1px;
+  background:
+    radial-gradient(760px 500px at 4% -6%, rgba(102,176,164,.38) 0%, rgba(102,176,164,.14) 40%, transparent 68%),
+    radial-gradient(860px 540px at 97% -6%, rgba(140,172,246,.4) 0%, rgba(140,172,246,.14) 42%, transparent 68%),
+    radial-gradient(680px 420px at 50% 92%, rgba(242,178,148,.18) 0%, transparent 70%),
+    linear-gradient(180deg, #EAF2F1 0%, #F1F5F7 46%, var(--canvas) 100%)}
+html[data-theme="dark"] .login-gate.is-landing .hero{
+  background:
+    radial-gradient(760px 500px at 4% -6%, rgba(42,122,114,.34) 0%, rgba(42,122,114,.12) 42%, transparent 68%),
+    radial-gradient(860px 540px at 97% -6%, rgba(56,84,170,.34) 0%, rgba(56,84,170,.12) 42%, transparent 68%),
+    radial-gradient(680px 420px at 50% 92%, rgba(150,86,62,.14) 0%, transparent 70%),
+    linear-gradient(180deg, #0F1B1D 0%, #0E161E 46%, var(--canvas) 100%)}
+.login-gate.is-landing .hero-art{position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 58% 46% at 50% 27%, rgba(244,246,249,0) 0%, rgba(244,246,249,.42) 58%, rgba(244,246,249,.9) 100%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size:auto, 60px 60px, 60px 60px}
+html[data-theme="dark"] .login-gate.is-landing .hero-art{
+  background:
+    radial-gradient(ellipse 58% 46% at 50% 27%, rgba(14,20,28,0) 0%, rgba(14,20,28,.42) 58%, rgba(14,20,28,.9) 100%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size:auto, 60px 60px, 60px 60px}
+.login-gate.is-landing .hero-center{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;max-width:980px;margin:0 auto;padding:140px 28px 0;text-align:center}
+.login-gate.is-landing .eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:12.5px;font-weight:600;letter-spacing:.02em;line-height:1.6;white-space:nowrap}
+.login-gate.is-landing .eyebrow i{width:5px;height:5px;border-radius:50%;background:var(--teal);flex:none}
+.login-gate.is-landing .hero h1{margin:16px 0 0;color:var(--ink);font-size:clamp(40px,4.75vw,68px);font-weight:700;line-height:1.14;letter-spacing:-.045em;text-wrap:balance}
+.login-gate.is-landing .hero h1 em{font-style:normal;color:var(--teal)}
+html[data-theme="dark"] .login-gate.is-landing .hero h1 em{color:#74CDBF}
+.login-gate.is-landing .hero-desc{margin:24px 0 0;max-width:700px;color:var(--muted);font-size:16.5px;line-height:1.82;text-wrap:balance}
+.login-gate.is-landing .hero-desc span{display:block}
+.login-gate.is-landing .hero-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin-top:34px}
+.login-gate.is-landing .btn-hero{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:52px;padding:0 26px;border:1px solid transparent;border-radius:999px;font:inherit;font-size:15px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;transition:transform .16s var(--ease),background .16s,border-color .16s,box-shadow .16s}
+.login-gate.is-landing .btn-hero:active{transform:translateY(1px)}
+.login-gate.is-landing .btn-hero .ico{width:17px;height:17px}
+.login-gate.is-landing .btn-hero-primary{background:linear-gradient(180deg,#247E77 0%,#1C6B66 55%,#155650 100%);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 16px 30px -16px rgba(19,79,75,.78)}
+.login-gate.is-landing .btn-hero-primary:hover{background:linear-gradient(180deg,#28817A 0%,#1F746F 55%,#175E57 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 20px 34px -16px rgba(19,79,75,.8)}
+html[data-theme="dark"] .login-gate.is-landing .btn-hero-primary{background:linear-gradient(180deg,#4BB1A2,#389C90);color:#06201C}
+html[data-theme="dark"] .login-gate.is-landing .btn-hero-primary:hover{background:linear-gradient(180deg,#5BBFAF,#34998E)}
+.login-gate.is-landing .btn-hero-ghost{background:rgba(255,255,255,.74);border-color:rgba(20,48,48,.12);color:var(--ink);box-shadow:0 1px 2px rgba(22,32,45,.05),0 12px 24px -20px rgba(22,48,84,.4)}
+.login-gate.is-landing .btn-hero-ghost:hover{background:#fff;border-color:rgba(20,48,48,.2)}
+html[data-theme="dark"] .login-gate.is-landing .btn-hero-ghost{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.13);color:var(--ink);box-shadow:none}
+html[data-theme="dark"] .login-gate.is-landing .btn-hero-ghost:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22)}
+.login-gate.is-landing .link-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--teal-deep);font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:color .16s}
+.login-gate.is-landing .link-btn:hover{text-decoration:underline;text-underline-offset:3px}
+.login-gate.is-landing .link-btn .ico{width:14px;height:14px}
+.login-gate.is-landing .hero-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;margin-top:22px;color:var(--faint);font-size:13px;line-height:1.7}
+.login-gate.is-landing .hero-links span{color:var(--muted);font-weight:600}
+.login-gate.is-landing .hero-links a{color:var(--ink-2);font-weight:600;text-decoration:underline;text-decoration-color:rgba(28,46,68,.24);text-underline-offset:4px;transition:color .16s,text-decoration-color .16s}
+.login-gate.is-landing .hero-links a:hover{color:var(--teal-deep);text-decoration-color:currentColor}
+html[data-theme="dark"] .login-gate.is-landing .hero-links a{text-decoration-color:rgba(255,255,255,.24)}
+.login-gate.is-landing .hero-links i{font-style:normal;color:var(--faint)}
+
+/* 首屏产品展示：真实界面截图（桌面窗口 + 手机，浅色 / 深色各一套） */
+.login-gate.is-landing .hero-visual{position:relative;z-index:1;display:flex;align-items:flex-end;gap:28px;width:100%;max-width:1236px;margin:clamp(36px,4vw,56px) auto 0;padding:0 28px}
+.login-gate.is-landing .hero-window{flex:1;min-width:0;margin:0;border:1px solid rgba(20,48,48,.14);border-radius:16px;overflow:hidden;background: var(--lp-card-grad-soft);box-shadow:0 2px 4px rgba(16,40,40,.07),0 22px 46px -22px rgba(16,48,46,.34),0 60px 110px -56px rgba(16,48,46,.5)}
+html[data-theme="dark"] .login-gate.is-landing .hero-window{border-color:rgba(255,255,255,.1);background:#121A23;box-shadow:0 2px 4px rgba(0,0,0,.5),0 30px 60px -24px rgba(0,0,0,.72)}
+.login-gate.is-landing .hero-window-bar{display:flex;align-items:center;gap:10px;height:36px;padding:0 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#FBFCFD,#F1F5F7)}
+html[data-theme="dark"] .login-gate.is-landing .hero-window-bar{background:linear-gradient(180deg,#18222D,#121A23);border-bottom-color:rgba(255,255,255,.08)}
+.login-gate.is-landing .hero-dots{display:flex;gap:6px;flex:none}
+.login-gate.is-landing .hero-dots i{display:block;width:9px;height:9px;border-radius:50%}
+.login-gate.is-landing .hero-dots i:nth-child(1){background:#E86C5D}
+.login-gate.is-landing .hero-dots i:nth-child(2){background:#E9B44C}
+.login-gate.is-landing .hero-dots i:nth-child(3){background:#5FB661}
+.login-gate.is-landing .hero-url{display:inline-flex;align-items:center;gap:5px;height:22px;margin:0 auto;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.78);color:var(--faint);font-family:var(--font-mono);font-size:10.5px;line-height:1;white-space:nowrap}
+.login-gate.is-landing .hero-url .ico{width:11px;height:11px}
+html[data-theme="dark"] .login-gate.is-landing .hero-url{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+.login-gate.is-landing .hero-window-tag{flex:none;color:var(--faint);font-size:11px;font-weight:600;white-space:nowrap}
+.login-gate.is-landing .hero-window-body{background:var(--canvas);line-height:0}
+.login-gate.is-landing .hero-window-body img{width:100%;height:auto;aspect-ratio:1440/940;object-fit:cover;object-position:top left}
+.login-gate.is-landing .hero-phone{flex:none;width:clamp(150px,23.7%,280px);margin:0}
+.login-gate.is-landing .hero-phone-frame{position:relative;aspect-ratio:390/844;border-radius:clamp(20px,2.4vw,38px);overflow:hidden;border:clamp(4px,.55vw,8px) solid #0F151C;background:#0B1016;box-shadow:0 2px 4px rgba(0,0,0,.25),0 24px 48px -22px rgba(10,30,28,.55),0 50px 90px -50px rgba(10,30,28,.5)}
+.login-gate.is-landing .hero-phone-frame::after{content:"";position:absolute;top:2.2%;left:50%;width:26%;height:3.4%;transform:translateX(-50%);border-radius:999px;background:#0A0E13;z-index:2}
+.login-gate.is-landing .hero-phone-frame img{width:100%;height:100%;object-fit:cover}
+.login-gate.is-landing .hero .shot-dark{display:none}
+html[data-theme="dark"] .login-gate.is-landing .hero .shot-light{display:none}
+html[data-theme="dark"] .login-gate.is-landing .hero .shot-dark{display:block}
+.login-gate.is-landing .hero-foot{position:relative;z-index:1;display:flex;align-items:center;justify-content:flex-end;gap:14px;width:100%;max-width:1236px;margin:32px auto 0;padding:0 28px 28px}
+.login-gate.is-landing .hero-scroll{display:inline-flex;align-items:center;gap:6px;min-height:32px;color:var(--ink-2);font-size:12.5px;font-weight:600;transition:color .16s}
+.login-gate.is-landing .hero-scroll:hover{color:var(--teal-deep)}
+.login-gate.is-landing .hero-scroll .ico{width:15px;height:15px}
+.login-gate.is-landing .hero-note{display:inline-flex;align-items:center;gap:7px;color:var(--faint);font-size:12px;font-weight:600;white-space:nowrap}
+.login-gate.is-landing .hero-note i{width:5px;height:5px;border-radius:50%;background:var(--amber);flex:none}
+
+/* ---------- 通用分区 ---------- */
+.login-gate.is-landing .section{margin-top:0;padding:clamp(50px,5.6vw,78px) 0;border-top:1px solid var(--line)}
+.login-gate.is-landing section[id]{scroll-margin-top:76px}
+.login-gate.is-landing .sec-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 48px;margin-bottom:30px}
+.login-gate.is-landing .sec-head>div{min-width:0}
+.login-gate.is-landing .sec-label{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;color:var(--teal-deep);font-size:12px;font-weight:800;letter-spacing:.06em}
+.login-gate.is-landing .sec-label i{width:16px;height:2px;border-radius:2px;background:var(--teal);flex:none}
+.login-gate.is-landing .sec-label.light{color:#8FD8CB}
+.login-gate.is-landing .sec-label.light i{background:#7FD1C4}
+.login-gate.is-landing .sec-head h2{color:var(--ink);font-size:clamp(26px,2.9vw,36px);font-weight:800;letter-spacing:-.028em;line-height:1.16;text-wrap:balance}
+.login-gate.is-landing .sec-sub{max-width:46ch;margin:0;color:var(--muted);font-size:14px;line-height:1.8;text-wrap:pretty}
+
+/* ---------- 第二页：了解功能（横向卡片滚动；按参考站源码：大留白、1056 居中卡片、居中吸附、非激活 0.55） ---------- */
+.login-gate.is-landing .hl{
+  --hl-w: min(1056px, 100vw - 96px);
+  padding-block: clamp(100px, 12vw, 150px);
+  background: var(--lp-section-grad);
+  border-top: 0;
+}
+html[data-theme="dark"] .login-gate.is-landing .hl{background: #101822}
+.login-gate.is-landing .hl-head{max-width: 1080px; margin: 0 auto 56px; padding: 0 24px; text-align: center}
+.login-gate.is-landing .hl-head h2{color: var(--ink); font-size: clamp(34px, 4.6vw, 56px); font-weight: 800; letter-spacing: -.03em; line-height: 1.08; text-wrap: balance}
+.login-gate.is-landing .hl-track{
+  --hl-gap: 12px;
+  --hl-snap-dur: 260ms;
+  --hl-snap-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex; align-items: stretch; gap: 12px; margin: 0; list-style: none;
+  padding: 0 calc((100% - var(--hl-w)) / 2);
+  overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  position: relative;
+}
+.login-gate.is-landing .hl-track::-webkit-scrollbar{display: none}
+@media (pointer: fine){
+  .login-gate.is-landing .hl-track{cursor: grab}
+}
+.login-gate.is-landing .hl-track.is-dragging{cursor: grabbing; scroll-snap-type: none; user-select: none; -webkit-user-select: none}
+/* JS 260ms 吸附动画进行中临时关闭浏览器 snap，避免抢跑；结束时移除 */
+.login-gate.is-landing .hl-track.is-snapping{cursor: grabbing; scroll-snap-type: none; user-select: none; -webkit-user-select: none}
+.login-gate.is-landing .hl-track:focus-visible{outline: 2px solid var(--teal); outline-offset: -2px; border-radius: 16px}
+.login-gate.is-landing .hl-card{
+  flex: none; width: var(--hl-w); margin: 0;
+  display: flex; flex-direction: column; min-width: 0;
+  border: 1px solid rgba(20,32,46,.09); border-radius: 28px; overflow: hidden;
+  background: var(--lp-card-grad);
+  box-shadow: 0 2px 4px rgba(18,34,52,.04), 0 26px 48px -34px rgba(18,44,76,.34);
+  scroll-snap-align: center;
+  opacity: 1;
+  transition: opacity .32s ease;
+}
+html[data-theme="dark"] .login-gate.is-landing .hl-card{background: var(--lp-card-grad-soft); border-color: rgba(255,255,255,.07); box-shadow: 0 2px 4px rgba(0,0,0,.35), 0 26px 48px -34px rgba(0,0,0,.65)}
+.login-gate.is-landing .hl-card.is-on{opacity: 1}
+/* 无脚本时 6 张卡片默认全部可见；仅 JS 初始化加 .is-enhanced 后非激活卡才弱化 */
+.login-gate.is-landing .hl-track.is-enhanced .hl-card:not(.is-on){opacity: .55}
+.login-gate.is-landing .hl-shot{position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 10; overflow: hidden; background: #E7EEF6; line-height: 0}
+html[data-theme="dark"] .login-gate.is-landing .hl-shot{background: #17222E}
+.login-gate.is-landing .hl-shot.is-ph{
+  background:
+    radial-gradient(480px 300px at 82% 10%, rgba(140,172,246,.34) 0%, transparent 70%),
+    radial-gradient(440px 300px at 10% 94%, rgba(102,176,164,.28) 0%, transparent 72%),
+    linear-gradient(180deg, #EAF1F8 0%, #E3EBF4 100%);
+}
+html[data-theme="dark"] .login-gate.is-landing .hl-shot.is-ph{
+  background:
+    radial-gradient(480px 300px at 82% 10%, rgba(64,92,182,.26) 0%, transparent 70%),
+    radial-gradient(440px 300px at 10% 94%, rgba(44,128,120,.22) 0%, transparent 72%),
+    linear-gradient(180deg, #18232F 0%, #141D27 100%);
+}
+.login-gate.is-landing .hl-shot.is-ph::before{content: ""; position: absolute; inset: 24px; border: 1px dashed rgba(28,46,68,.2); border-radius: 16px; pointer-events: none}
+html[data-theme="dark"] .login-gate.is-landing .hl-shot.is-ph::before{border-color: rgba(255,255,255,.16)}
+.login-gate.is-landing .hl-shot-ph{position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 15px; border: 1px solid rgba(28,46,68,.14); border-radius: 999px; background: rgba(255,255,255,.72); color: var(--muted); font-family: var(--font-mono); font-size: 12px; line-height: 1; white-space: nowrap}
+.login-gate.is-landing .hl-shot-ph i{width: 5px; height: 5px; border-radius: 50%; background: var(--amber); flex: none}
+html[data-theme="dark"] .login-gate.is-landing .hl-shot-ph{background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.14); color: var(--muted)}
+.login-gate.is-landing .hl-shot img{display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; -webkit-user-drag: none; user-select: none}
+.login-gate.is-landing .hl-shot .shot-dark{display: none}
+html[data-theme="dark"] .login-gate.is-landing .hl-shot .shot-light{display: none}
+html[data-theme="dark"] .login-gate.is-landing .hl-shot .shot-dark{display: block}
+.login-gate.is-landing .hl-cap{padding: 24px 32px 30px; background: transparent}
+.login-gate.is-landing .hl-cap h3{color: var(--ink); font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1.3}
+.login-gate.is-landing .hl-cap p{margin: 6px 0 0; color: var(--muted); font-size: 18px; line-height: 1.6; text-wrap: pretty}
+.login-gate.is-landing .hl-cap-head{display: flex; align-items: center; justify-content: space-between; gap: 12px}
+.login-gate.is-landing .hl-view-switch{flex: none; display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-3)}
+.login-gate.is-landing .hl-view-btn{appearance: none; -webkit-appearance: none; height: 40px; min-width: 48px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-family: var(--font-sans); font-size: 12.5px; font-weight: 600; line-height: 1; letter-spacing: .01em; cursor: pointer; transition: background-color .18s, color .18s, box-shadow .18s}
+.login-gate.is-landing .hl-view-btn:hover{color: var(--ink)}
+.login-gate.is-landing .hl-view-btn:focus-visible{outline: 2px solid var(--teal); outline-offset: 2px}
+.login-gate.is-landing .hl-view-btn.is-on{background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(22,32,45,.16)}
+html[data-theme="dark"] .login-gate.is-landing .hl-view-switch{background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12)}
+html[data-theme="dark"] .login-gate.is-landing .hl-view-btn{color: #9AA7B8}
+html[data-theme="dark"] .login-gate.is-landing .hl-view-btn:hover{color: #F2F5F9}
+html[data-theme="dark"] .login-gate.is-landing .hl-view-btn.is-on{background: rgba(255,255,255,.15); color: #F2F5F9; box-shadow: none}
+.login-gate.is-landing .hl-controls{display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 32px}
+.login-gate.is-landing .hl-arrow{display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--lp-card-grad-soft); color: var(--ink); transition: opacity .2s, background .16s}
+.login-gate.is-landing .hl-arrow:hover:not(:disabled){background: var(--surface-2)}
+.login-gate.is-landing .hl-arrow:disabled{opacity: .35; cursor: default}
+.login-gate.is-landing .hl-arrow .ico{width: 18px; height: 18px}
+.login-gate.is-landing .hl-arrow.is-prev .ico{transform: rotate(180deg)}
+html[data-theme="dark"] .login-gate.is-landing .hl-arrow{background: var(--lp-card-grad-soft); color: #F2F5F9}
+html[data-theme="dark"] .login-gate.is-landing .hl-arrow:hover:not(:disabled){background: var(--surface-2)}
+.login-gate.is-landing .hl-dots{display: flex; align-items: center; gap: 4px; height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: var(--lp-card-grad-soft)}
+.login-gate.is-landing .hl-dot{position: relative; display: block; width: 24px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; transition: width .4s cubic-bezier(.25,.1,.25,1)}
+.login-gate.is-landing .hl-dot::before{content: ""; position: absolute; top: 18px; left: 8px; right: 8px; height: 8px; border-radius: 4px; background: var(--faint); opacity: .6; transition: background-color .4s cubic-bezier(.25,.1,.25,1), opacity .4s}
+.login-gate.is-landing .hl-dot:hover::before{opacity: .9}
+.login-gate.is-landing .hl-dot.is-on{width: 48px}
+.login-gate.is-landing .hl-dot.is-on::before{background: var(--ink); opacity: 1}
+html[data-theme="dark"] .login-gate.is-landing .hl-dot::before{background: #8A96A6}
+html[data-theme="dark"] .login-gate.is-landing .hl-dot.is-on::before{background: #F2F5F9}
+
+/* ---------- 卡片截图放大预览（<dialog> 原生模态；完整长图，可滚动；无原始尺寸/适应屏幕切换） ---------- */
+.login-gate.is-landing button.hl-shot{appearance: none; -webkit-appearance: none; width: 100%; margin: 0; padding: 0; border: 0; font: inherit; color: inherit; text-align: left; cursor: zoom-in}
+.login-gate.is-landing .hl-zoom-hint{position: absolute; right: 16px; bottom: 16px; z-index: 3; display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; background: rgba(12,20,30,.68); color: #fff; font-family: var(--font-sans); font-size: 11.5px; font-weight: 600; line-height: 1; letter-spacing: .01em; opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .2s; pointer-events: none; white-space: nowrap}
+.login-gate.is-landing .hl-shot-zoom:hover .hl-zoom-hint, .login-gate.is-landing .hl-shot-zoom:focus-visible .hl-zoom-hint{opacity: 1; transform: none}
+@media (hover: none){
+  .login-gate.is-landing .hl-zoom-hint{opacity: 1; transform: none}
+}
+.login-gate.is-landing.hl-lb-open{overflow: hidden}
+.login-gate.is-landing .hl-lightbox{width: min(1408px, calc(100vw - 24px)); max-width: none; max-height: calc(100vh - 24px); margin: auto; padding: 0; border: 0; border-radius: 22px; overflow: hidden; background: var(--lp-card-grad-soft); color: var(--ink); box-shadow: 0 30px 90px -24px rgba(4,12,22,.62)}
+.login-gate.is-landing .hl-lightbox[open]{display: flex; flex-direction: column}
+.hl-lightbox::backdrop{background: rgba(7,12,19,.68)}
+.login-gate.is-landing .hl-lightbox-bar{flex: none; display: flex; align-items: center; justify-content: space-between; gap: 14px; height: 58px; padding: 0 12px 0 22px; border-bottom: 1px solid var(--line); background: var(--lp-card-grad-soft)}
+.login-gate.is-landing .hl-lightbox-title{min-width: 0; color: var(--ink); font-size: 14px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis}
+.login-gate.is-landing .hl-lightbox-close{display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-2); cursor: pointer; transition: background .16s, color .16s}
+.login-gate.is-landing .hl-lightbox-close:hover{background: var(--surface-3); color: var(--ink)}
+.login-gate.is-landing .hl-lightbox-close .ico{width: 18px; height: 18px}
+.login-gate.is-landing .hl-lightbox-body{flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; background: var(--canvas); -webkit-overflow-scrolling: touch}
+.login-gate.is-landing .hl-lightbox-body img{display: block; width: 100%; height: auto; margin: 0 auto}
+.login-gate.is-landing .hl-lightbox-body .shot-dark{display: none}
+html[data-theme="dark"] .login-gate.is-landing .hl-lightbox-body .shot-light{display: none}
+html[data-theme="dark"] .login-gate.is-landing .hl-lightbox-body .shot-dark{display: block}
+.login-gate.is-landing .hl-lightbox-hint{flex: none; margin: 0; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--lp-card-grad-soft); color: var(--muted); font-size: 12px; line-height: 1.5; text-align: center}
+html[data-theme="dark"] .login-gate.is-landing .hl-lightbox{background: var(--surface)}
+
+/* 浅色截图与浅色页面区分：给真实截图加 1px 深色细框（暗色模式不加） */
+html:not([data-theme="dark"]) .login-gate.is-landing .hl-shot:not(.is-ph)::after{content: ""; position: absolute; inset: 0; z-index: 2; border-radius: 27px 27px 0 0; box-shadow: inset 0 0 0 1px rgba(14,20,28,.55); pointer-events: none}
+
+@media (max-width: 640px){
+  .login-gate.is-landing .hl{--hl-w: calc(100vw - 48px)}
+  .login-gate.is-landing .hl-lightbox{width: calc(100vw - 16px); max-height: calc(100vh - 16px); border-radius: 18px}
+  .login-gate.is-landing .hl-lightbox-bar{height: 54px; padding: 0 8px 0 16px}
+  .login-gate.is-landing .hl-lightbox-title{font-size: 13px}
+  .login-gate.is-landing .hl-zoom-hint{right: 12px; bottom: 12px; height: 28px; padding: 0 10px; font-size: 11px}
+  html:not([data-theme="dark"]) .login-gate.is-landing .hl-shot:not(.is-ph)::after{border-radius: 21px 21px 0 0}
+  .login-gate.is-landing .hl-head{margin-bottom: 56px; padding: 0 24px}
+  .login-gate.is-landing .hl-track{gap: 12px}
+  .login-gate.is-landing .hl-card{border-radius: 22px; transition: none}
+  .login-gate.is-landing .hl-shot.is-ph::before{inset: 14px; border-radius: 12px}
+  .login-gate.is-landing .hl-cap{padding: 18px 22px 22px}
+  .login-gate.is-landing .hl-cap h3{font-size: 21px}
+  .login-gate.is-landing .hl-cap p{font-size: 17px}
+  .login-gate.is-landing .store-head{margin-bottom: 40px}
+}
+
+/* ---------- 屏高统一：每屏 0.89 屏（2560×1440 下约 1288px） ---------- */
+.login-gate.is-landing{--lp-screen:89.44vh}
+.login-gate.is-landing .hero{min-height:var(--lp-screen)}
+.login-gate.is-landing .hl,
+.login-gate.is-landing .store,
+.login-gate.is-landing #lpDeploy,
+.login-gate.is-landing #lpFaq{display:flex;flex-direction:column;justify-content:center;min-height:var(--lp-screen)}
+.login-gate.is-landing .last-screen{display:flex;flex-direction:column;min-height:var(--lp-screen)}
+.login-gate.is-landing .last-screen .cta-final{flex:1;display:flex;flex-direction:column;justify-content:center}
+
+/* ---------- 数据存放在哪：居中标题 + 左右双窗口（左 MySQL 终端 / 右 Nest-API 界面） ---------- */
+.login-gate.is-landing .store{padding-block:clamp(100px,12vw,150px);background:var(--lp-section-grad);border-top:0}
+html[data-theme="dark"] .login-gate.is-landing .store{background:#101822}
+.login-gate.is-landing .store-head{max-width:760px;margin:0 auto 56px;text-align:center}
+.login-gate.is-landing .store-head h2{color:var(--ink);font-size:clamp(34px,4.6vw,56px);font-weight:800;letter-spacing:-.03em;line-height:1.08;text-wrap:balance}
+.login-gate.is-landing .store-lead{margin:18px 0 0;color:var(--muted);font-size:clamp(18px,1.7vw,21px);line-height:1.5;text-wrap:pretty}
+/* ---------- 数据存放在哪：双窗口（左 5fr 终端 / 右 7fr 应用窗，间距 32，图注 16 / 17px） ---------- */
+.login-gate.is-landing .store .wrap{max-width:1296px;padding-left:24px;padding-right:24px}
+.login-gate.is-landing .store-pair{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:stretch}
+.login-gate.is-landing .store-fig{display:flex;flex-direction:column;margin:0;min-width:0}
+.login-gate.is-landing .store-fig>:first-child{flex:1}
+.login-gate.is-landing .store-fig figcaption{color:var(--muted);text-align:center;margin-top:16px;font-size:17px;line-height:1.5}
+.login-gate.is-landing .store-term{--term-x:26px;--term-y:22px;display:flex;flex-direction:column;min-width:0;padding:0 var(--term-x) var(--term-y);color:#f5f5f7;font-family:var(--font-mono);font-size:13px;line-height:1.9;letter-spacing:0;background:#1d1d1f;border-radius:18px;overflow:hidden;box-shadow:0 22px 44px -28px rgba(10,16,24,.55)}
+.login-gate.is-landing .store-term::before{content:attr(data-title);display:block;flex:none;height:36px;margin:0 calc(-1 * var(--term-x)) 16px;padding:0 80px;color:#98989d;font-family:var(--font-sans);font-size:12px;font-weight:500;line-height:36px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:radial-gradient(circle 6px at 20px 50%,#ff5f57 5.5px,transparent 6px),radial-gradient(circle 6px at 40px 50%,#febc2e 5.5px,transparent 6px),radial-gradient(circle 6px at 60px 50%,#28c840 5.5px,transparent 6px),#2c2c2e}
+.login-gate.is-landing .store-cmd{color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.login-gate.is-landing .store-cmd b{color:#6cc5bc;font-weight:400}
+.login-gate.is-landing .store-ls{columns:2;column-gap:24px;color:#d2d2d7;margin:4px 0 12px}
+.login-gate.is-landing .store-ls>div{break-inside:avoid}
+.login-gate.is-landing .store-term .more{color:#8e8e93}
+.login-gate.is-landing .store-win{--store-bar:#e8e8ea;display:flex;flex-direction:column;min-width:0;border-radius:18px;overflow:hidden;background:var(--store-bar);box-shadow:0 24px 48px -30px rgba(30,58,96,.42),0 1px 2px rgba(22,32,45,.06)}
+.login-gate.is-landing .store-win::before{content:"";display:block;flex:none;height:34px;background:radial-gradient(circle 6px at 20px 50%,#ff5f57 5.5px,transparent 6px),radial-gradient(circle 6px at 40px 50%,#febc2e 5.5px,transparent 6px),radial-gradient(circle 6px at 60px 50%,#28c840 5.5px,transparent 6px)}
+.login-gate.is-landing .store-win-body{flex:1;min-height:0;background:var(--store-bar);box-shadow:inset 0 0 0 1px rgba(14,20,28,.10)}
+.login-gate.is-landing .store-win-body img{display:block;width:100%;height:auto}
+.login-gate.is-landing .store-win .shot-dark{display:none}
+html[data-theme="dark"] .login-gate.is-landing .store-win{--store-bar:#232a33;box-shadow:0 26px 50px -30px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.07)}
+html[data-theme="dark"] .login-gate.is-landing .store-win-body{box-shadow:none}
+html[data-theme="dark"] .login-gate.is-landing .store-win .shot-light{display:none}
+html[data-theme="dark"] .login-gate.is-landing .store-win .shot-dark{display:block}
+@media (max-width:860px){
+  .login-gate.is-landing .store-pair{grid-template-columns:minmax(0,1fr)}
+  .login-gate.is-landing .store-ls>div:nth-child(n+9):not(.more){display:none}
+  .login-gate.is-landing .store-term-extra{display:none}
+}
+@media (max-width:760px){
+  .login-gate.is-landing .store-term{--term-x:18px;--term-y:18px;font-size:12px}
+  .login-gate.is-landing .store-win::before{height:24px;background:radial-gradient(circle 4.5px at 14px 50%,#ff5f57 4px,transparent 4.5px),radial-gradient(circle 4.5px at 28px 50%,#febc2e 4px,transparent 4.5px),radial-gradient(circle 4.5px at 42px 50%,#28c840 4px,transparent 4.5px)}
+}
+@media (max-width:600px){
+  .login-gate.is-landing .store-ls{columns:1}
+}
+
+/* ---------- FAQ（居中，字号与中段各屏统一：标题 52 档 / 副标题 17.5 档） ---------- */
+.login-gate.is-landing .faq-head{margin-bottom:28px;text-align:center}
+.login-gate.is-landing .faq-head .sec-label{justify-content:center}
+.login-gate.is-landing .faq-head h2{
+  color:var(--ink);font-size:clamp(34px,4.1vw,52px);font-weight:800;
+  letter-spacing:-.03em;line-height:1.1;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere;
+}
+.login-gate.is-landing .faq-head p{max-width:840px;margin:13px auto 0;color:var(--muted);font-size:clamp(15px,1.4vw,17.5px);line-height:1.6;text-wrap:pretty}
+.login-gate.is-landing .faq-head a{color:var(--teal-deep);font-weight:700}
+.login-gate.is-landing .faq-head a:hover{text-decoration:underline}
+.login-gate.is-landing .faq-list{border-top:1px solid var(--line)}
+.login-gate.is-landing .faq-item{border-bottom:1px solid var(--line)}
+.login-gate.is-landing .faq-item summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 4px;color:var(--ink);font-size:16.5px;font-weight:700;line-height:1.55;cursor:pointer;list-style:none;transition:color .16s}
+.login-gate.is-landing .faq-item summary:hover{color:var(--teal-deep)}
+.login-gate.is-landing .faq-item summary::-webkit-details-marker{display:none}
+.login-gate.is-landing .faq-chev{width:18px;height:18px;color:var(--faint);transition:transform .2s var(--ease),color .16s;flex:none}
+.login-gate.is-landing .faq-item[open] .faq-chev{transform:rotate(180deg);color:var(--teal-deep)}
+.login-gate.is-landing .faq-a{padding:0 36px 20px 4px;color:var(--text-2);font-size:15px;line-height:1.85}
+.login-gate.is-landing .faq-a code{padding:1px 5px;border-radius:5px;background:var(--surface-3);font-size:13px;color:var(--text-2)}
+@media (max-width: 620px){
+  .login-gate.is-landing .faq-head{margin-bottom:20px}
+  .login-gate.is-landing .faq-head h2{font-size:32px}
+  .login-gate.is-landing .faq-head p{font-size:14px;line-height:1.6}
+  .login-gate.is-landing .faq-item summary{font-size:15px;line-height:1.5;padding:15px 4px;gap:12px}
+  .login-gate.is-landing .faq-a{font-size:14px;line-height:1.8;padding:0 28px 16px 4px}
+}
+
+/* ---------- 收尾 CTA（网格底 + 极光） ---------- */
+.login-gate.is-landing .cta-final{padding:clamp(54px,6.2vw,84px) 0;border-top:1px solid var(--line)}
+.login-gate.is-landing .cta-card{position:relative;overflow:hidden;padding:clamp(42px,5vw,66px) 24px;border:1px solid var(--line);border-radius:22px;background: var(--lp-card-grad-soft);box-shadow:var(--shadow-soft);text-align:center}
+.login-gate.is-landing .cta-card::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(520px 300px at 10% 0%, rgba(128,182,178,.28) 0%, transparent 70%),
+    radial-gradient(540px 320px at 92% 100%, rgba(186,206,248,.38) 0%, transparent 70%),
+    radial-gradient(360px 220px at 72% 0%, rgba(247,214,198,.28) 0%, transparent 72%),
+    radial-gradient(ellipse 62% 60% at 50% 44%, transparent 0%, var(--lp-tint) 90%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size:auto,auto,auto,auto,46px 46px,46px 46px;
+}
+html[data-theme="dark"] .login-gate.is-landing .cta-card::before{
+  background:
+    radial-gradient(520px 300px at 10% 0%, rgba(52,130,122,.26) 0%, transparent 70%),
+    radial-gradient(540px 320px at 92% 100%, rgba(66,96,190,.28) 0%, transparent 70%),
+    radial-gradient(360px 220px at 72% 0%, rgba(160,96,74,.15) 0%, transparent 72%),
+    radial-gradient(ellipse 62% 60% at 50% 44%, transparent 0%, var(--lp-tint) 90%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size:auto,auto,auto,auto,46px 46px,46px 46px;
+}
+.login-gate.is-landing .cta-card>*{position:relative;z-index:1}
+.login-gate.is-landing .cta-card h2{color:var(--ink);font-size:clamp(27px,3.4vw,42px);font-weight:800;letter-spacing:-.032em;line-height:1.18}
+.login-gate.is-landing .cta-card p{max-width:560px;margin:12px auto 0;color:var(--muted);font-size:14px;line-height:1.8;text-wrap:balance}
+.login-gate.is-landing .cta-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:24px}
+.login-gate.is-landing .cta-login{margin-top:10px !important}
+.login-gate.is-landing .cta-inline{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 4px;font-size:12.5px}
+.login-gate.is-landing .cta-note{margin-top:4px !important;color:var(--faint) !important;font-size:12px !important}
+
+/* ---------- 页脚（三栏） ---------- */
+.login-gate.is-landing .foot{margin-top:0;padding:40px 0 26px;border-top:1px solid var(--line)}
+.login-gate.is-landing .foot-in{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.7fr) minmax(0,.7fr);gap:28px 40px;align-items:start}
+.login-gate.is-landing .foot-brand{display:flex;gap:11px;align-items:flex-start;max-width:300px;color:inherit;text-decoration:none;border-radius:12px}
+.login-gate.is-landing .foot-brand:hover strong{color:var(--teal-deep)}
+.login-gate.is-landing .brand{cursor:pointer;text-decoration:none}
+.login-gate.is-landing .foot-brand .brand-logo{display:block;width:30px;height:30px;border-radius:9px;flex:none}
+.login-gate.is-landing .foot-brand strong{display:block;color:var(--ink);font-size:14.5px;font-weight:800;line-height:1.3}
+.login-gate.is-landing .foot-brand p{margin-top:6px;color:var(--muted);font-size:12px;line-height:1.7}
+.login-gate.is-landing .foot-col h4{margin:2px 0 12px;color:var(--ink);font-size:12.5px;font-weight:800}
+.login-gate.is-landing .foot-col ul{display:grid;gap:9px}
+.login-gate.is-landing .foot-col a{color:var(--muted);font-size:12.5px;font-weight:600;transition:color .16s}
+.login-gate.is-landing .foot-col a:hover{color:var(--ink)}
+.login-gate.is-landing .foot-link{padding:0;border:0;background:none;font:inherit;font-size:12.5px;font-weight:600;color:var(--muted);text-align:left;transition:color .16s}
+.login-gate.is-landing .foot-link:hover{color:var(--ink)}
+.login-gate.is-landing .foot-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;margin-top:30px;padding-top:18px;border-top:1px solid var(--line-soft);color:var(--faint);font-size:11.5px;line-height:1.6}
+
+/* ---------- 响应式（页面骨架） ---------- */
+@media (max-width: 1100px){
+  .login-gate.is-landing .nav-in{padding:0 32px}
+  .login-gate.is-landing .nav-links{gap:0}
+  .login-gate.is-landing .nav-links a{padding:9px 11px}
+}
+@media (max-width: 980px){
+  .login-gate.is-landing .nav-in{padding:0 28px}
+  .login-gate.is-landing .nav-links{display:none}
+  .login-gate.is-landing .nav .icon-btn{width:44px;height:44px}
+  .login-gate.is-landing .nav .nav-menu-btn{display:grid;width:44px;height:44px}
+  .login-gate.is-landing .nav-gh{min-height:44px}
+  .login-gate.is-landing .nav-login{height:44px}
+  .login-gate.is-landing .nav-menu-btn .ico{width:19px;height:19px}
+  .login-gate.is-landing .hero-center{padding-top:132px}
+  .login-gate.is-landing .hero-visual{gap:20px}
+  .login-gate.is-landing .foot-in{grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.8fr)}
+}
+@media (max-width: 760px){
+  .login-gate.is-landing .wrap{padding:0 18px}
+  .login-gate.is-landing .nav-in{height:80px;gap:10px;padding:0 18px}
+  .login-gate.is-landing .hero{margin-top:-80px}
+  .login-gate.is-landing .nav-actions{gap:6px}
+  .login-gate.is-landing .nav-gh{display:none}
+  .login-gate.is-landing .nav-login{height:44px;padding:0 16px;font-size:13px}
+  .login-gate.is-landing .brand-logo{width:32px;height:32px}
+  .login-gate.is-landing .brand-text strong{font-size:17.5px}
+  .login-gate.is-landing .nav-menu{left:16px;right:16px;top:calc(100% - 2px);padding:6px 14px}
+  .login-gate.is-landing .nav-menu a{min-height:56px;font-size:16.5px}
+  .login-gate.is-landing section[id]{scroll-margin-top:16px}
+  .login-gate.is-landing .hero-center{padding:136px 20px 0}
+  .login-gate.is-landing .hero .eyebrow{font-size:11.5px}
+  .login-gate.is-landing .hero h1{margin-top:14px;font-size:clamp(33px,9.5vw,56px);line-height:1.2;letter-spacing:-.04em}
+  .login-gate.is-landing .hero-desc{margin-top:20px;max-width:352px;font-size:13px;line-height:1.9}
+  .login-gate.is-landing .hero-cta{gap:8px;margin-top:28px}
+  .login-gate.is-landing .btn-hero{height:48px;padding:0 20px;gap:7px;font-size:13.5px}
+  .login-gate.is-landing .btn-hero .ico{width:15px;height:15px}
+  .login-gate.is-landing .hero-links{gap:3px 8px;margin-top:18px;font-size:12px}
+  .login-gate.is-landing .hero-links a{position:relative}
+  .login-gate.is-landing .hero-links a::after{content:"";position:absolute;inset:-12px -6px}
+  .login-gate.is-landing .hero-visual{gap:16px;margin-top:36px;padding:0 16px}
+  .login-gate.is-landing .hero-window{border-radius:10px}
+  .login-gate.is-landing .hero-window-bar{height:28px;gap:8px;padding:0 10px}
+  .login-gate.is-landing .hero-dots{gap:5px}
+  .login-gate.is-landing .hero-dots i{width:7px;height:7px}
+  .login-gate.is-landing .hero-url{height:18px;padding:0 9px;font-size:9px}
+  .login-gate.is-landing .hero-url .ico{width:9px;height:9px}
+  .login-gate.is-landing .hero-window-tag{display:none}
+  .login-gate.is-landing .hero-foot{margin-top:24px;padding:0 16px 24px}
+  .login-gate.is-landing .hero-scroll{font-size:11.5px;gap:5px;min-height:44px}
+  .login-gate.is-landing .hero-note{font-size:11px}
+  .login-gate.is-landing .link-btn{min-height:44px;font-size:13.5px}
+  .login-gate.is-landing .host-cta .btn{height:44px}
+  .login-gate.is-landing .sec-head{gap:10px 24px;margin-bottom:22px}
+  .login-gate.is-landing .foot-in{grid-template-columns:1fr 1fr}
+  .login-gate.is-landing .foot-brand{grid-column:1/-1;max-width:360px}
+  .login-gate.is-landing .foot-col ul{gap:0}
+  .login-gate.is-landing .foot-col a, .login-gate.is-landing .foot-link{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+  .login-gate.is-landing .dr{grid-template-columns:26px minmax(0,1fr) auto auto;gap:8px}
+  .login-gate.is-landing .dr em{display:none}
+}
+@media (max-width: 680px){
+  .login-gate.is-landing .hero-phone{display:none}
+  .login-gate.is-landing .hero-window{width:100%}
+}
+@media (max-width: 480px){
+  .login-gate.is-landing .brand-text em{display:none}
+  .login-gate.is-landing .cta-btns .btn{flex:1 1 100%}
+}
+@media (max-width: 380px){
+  .login-gate.is-landing .brand-logo{width:28px;height:28px}
+  .login-gate.is-landing .brand-text strong{font-size:16px}
+  .login-gate.is-landing .nav-login{padding:0 13px}
+  .login-gate.is-landing .hero .eyebrow{font-size:10.5px}
+  .login-gate.is-landing .hero-note{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  .login-gate.is-landing *, .login-gate.is-landing *::before, .login-gate.is-landing *::after{animation:none !important;transition:none !important}
+  .login-gate.is-landing .hl-card{transition: none !important}
+}
+
+/* ---------- 登录弹窗（复用 #loginShell：左品牌栏 + 右登录卡 / 移动单卡，08-account.js 逻辑不变） ---------- */
+.lp-login-dialog {
+  width: auto;
+  max-width: none;
+  max-height: calc(100vh - 12px);
+  padding: 44px 12px 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-sans);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.lp-login-dialog::backdrop { background: rgba(9, 16, 24, .54); }
+.lp-login-dialog[open] { animation: lpLoginIn .22s var(--ease) both; }
+@keyframes lpLoginIn { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+.lp-login-cardwrap { position: relative; }
+.lp-login-close {
+  position: absolute; top: -40px; right: 0; z-index: 6;
+  display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .45);
+  transition: background-color .16s, color .16s, border-color .16s, transform .16s;
+}
+.lp-login-close:hover { background: var(--surface-2); color: var(--ink); border-color: var(--line-strong); transform: translateY(-1px); }
+.lp-login-close:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.lp-login-close .ico { width: 15px; height: 15px; }
+html[data-theme="dark"] .lp-login-close { box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .8); }
+@media (min-width: 901px) {
+  .lp-login-dialog { padding: 46px 20px 18px; }
+}
+@media (max-width: 720px) {
+  .lp-login-close { top: -40px; right: 0; }
+}
+
+/* 落地页全局 reset 作用于 .login-gate.is-landing 后代（h1 / p / ul / a…），弹窗内登录内容恢复自身排版 */
+.login-gate.is-landing .lp-login-dialog .login-brandp h1 { margin: 18px 0 14px; }
+.login-gate.is-landing .lp-login-dialog .login-card h2 { margin: 0 0 8px; }
+.login-gate.is-landing .lp-login-dialog .login-sub { margin: 0 0 24px; }
+.login-gate.is-landing .lp-login-dialog .lbp-desc { margin: 0; }
+.login-gate.is-landing .lp-login-dialog .lbp-list { margin: 20px 0 0; padding: 0; list-style: none; }
+.login-gate.is-landing .lp-login-dialog .lbp-metrics { margin: 26px 0 0; padding: 18px 0 0; }
+.login-gate.is-landing .lp-login-dialog .login-foot { margin: 14px 0 0; }
+.login-gate.is-landing .lp-login-dialog .login-note .login-note-main { margin: 0; }
+.login-gate.is-landing .lp-login-dialog .login-note .login-note-repo { margin-top: 6px; }
+.login-gate.is-landing .lp-login-dialog .login-note-repo a {
+  color: var(--lg-note-link); text-decoration: underline; text-decoration-color: var(--lg-note-link-line);
+}
+.login-gate.is-landing .lp-login-dialog .login-note-repo a:hover { text-decoration-color: var(--lg-note-link); }
+.login-gate.is-landing .lp-login-dialog .login-pass-eye:focus-visible { outline: 2px solid var(--lg-accent); outline-offset: -2px; border-radius: 12px; }
+/* 输入框聚焦由 .login-box:focus-within 统一呈现，去掉落地页全局 :focus-visible 的青色轮廓（避免双环） */
+.login-gate.is-landing .lp-login-dialog .login-box .input:focus,
+.login-gate.is-landing .lp-login-dialog .login-box .input:focus-visible { outline: none; box-shadow: none; }
+/* 落地页 .btn / .btn-primary（0,3,0 级）不得覆盖弹窗内登录按钮定版样式（紫渐变 50px 高 / 300ms 过渡） */
+.login-gate.is-landing .lp-login-dialog .btn.login-submit {
+  display: grid; place-items: center; gap: 0;
+  width: 100%; height: 50px; padding: 0 18px; border: 0; border-radius: 15px;
+  background: var(--lg-btn-grad); color: #FFFFFF;
+  font: inherit; font-size: 15px; font-weight: 800; letter-spacing: .08em; line-height: 1.2; white-space: normal;
+  box-shadow: var(--lg-btn-shadow);
+  transition: transform 200ms cubic-bezier(.22, 1, .36, 1), box-shadow 200ms cubic-bezier(.22, 1, .36, 1), filter 200ms ease;
+}
+.login-gate.is-landing .lp-login-dialog .btn.login-submit:hover:not(:disabled) {
+  background: var(--lg-btn-grad); transform: translateY(-1px); filter: brightness(1.04); box-shadow: var(--lg-btn-shadow);
+}
+.login-gate.is-landing .lp-login-dialog .btn.login-submit:active:not(:disabled) { transform: translateY(1px); }
+.login-gate.is-landing .lp-login-dialog .btn.login-submit:disabled { opacity: 1; }
+.login-gate.is-landing .lp-login-dialog .login-submit:focus-visible { outline: 2px solid var(--lg-violet-deep); outline-offset: 3px; }
+.login-gate.is-landing .lp-login-dialog .login-note-repo a:focus-visible { outline: 2px solid var(--lg-accent); outline-offset: 2px; border-radius: 4px; }
+@media (min-width: 901px) {
+  .login-gate.is-landing .lp-login-dialog .login-sub { margin-bottom: 26px; }
+  .login-gate.is-landing .lp-login-dialog .login-note { margin-top: 2px; }
+}
+@media (max-width: 720px) {
+  .login-gate.is-landing .lp-login-dialog .login-note { margin-top: 14px; }
+  .login-gate.is-landing .lp-login-dialog .login-note .login-note-repo { margin-top: 5px; }
+}
+
+
+/* ---------- 圆形扩散换肤（仅转场期间由 landing.js 设置 data-tcr-direction 生效） ---------- */
+html[data-tcr-direction]::view-transition-old(root),
+html[data-tcr-direction]::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html[data-tcr-direction="dark"]::view-transition-old(root){z-index:1}
+html[data-tcr-direction="dark"]::view-transition-new(root){z-index:2}
+html[data-tcr-direction="light"]::view-transition-old(root){z-index:2}
+html[data-tcr-direction="light"]::view-transition-new(root){z-index:1}
+
+/* =========================================================
+   第五屏：滚动驱动文字高亮 / 逐句点亮（Scroll-linked Text Highlight；位于第四屏卡片原型之后）
+   参考 Keepbay .sx-pin.lit：190vh 滚动行程 + sticky 舞台，
+   随滚动把 8 句从暗灰逐句点亮到白色；桌面与移动端均滚动逐句点亮，
+   仅极矮屏 / 减少动态改为静态全亮兜底。
+   ========================================================= */
+.login-gate.is-landing{--lp-lit-nav:86px;--lp-lit-run:190vh}
+.login-gate.is-landing .lp-lit{position:relative;height:var(--lp-lit-run);background:#000;color:#f5f5f7}
+.login-gate.is-landing .lp-lit-stage{
+  position:sticky;top:var(--lp-lit-nav);height:calc(100vh - var(--lp-lit-nav));
+  display:flex;align-items:center;overflow:hidden;background:#000;
+}
+.login-gate.is-landing .lp-lit-wrap{width:100%;max-width:1180px;margin:0 auto;padding:0 28px}
+.login-gate.is-landing .lp-lit-phrase{
+  margin:0;max-width:1000px;color:#f5f5f7;
+  font-size:clamp(24px,4.4vw,60px);font-weight:600;letter-spacing:-.03em;line-height:1.25;
+  word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty;
+}
+.login-gate.is-landing .lp-lit-phrase span{color:#57575c;transition:color .35s}
+.login-gate.is-landing .lp-lit-phrase span.on{color:#f5f5f7}
+@media (max-height:640px),(prefers-reduced-motion:reduce){
+  .login-gate.is-landing .lp-lit{height:auto;overflow-x:clip}
+  .login-gate.is-landing .lp-lit-stage{position:static;height:auto;padding-block:72px;overflow:visible}
+  .login-gate.is-landing .lp-lit-phrase span{color:#f5f5f7}
+}
+@media (max-width:760px){
+  .login-gate.is-landing .lp-lit-wrap{padding:0 18px}
+  .login-gate.is-landing .lp-lit-phrase{font-size:clamp(24px,6.4vw,34px);line-height:1.32}
+  .login-gate.is-landing .lp-lit-stage{padding-block:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  .login-gate.is-landing .lp-lit-phrase span{transition:none}
+}

@@ -1,0 +1,56 @@
+/* =========================================================
+   Nest台账 · 33-sidebar-tags.css
+   侧栏「标签」分类（sidebar-tags.js）：
+   标签汇总列表、五色圆点（沿用 19-record-extras.css 标签五色）、长标签单行省略、展开 / 收起按钮
+   浅色 + 深色 + 窄屏（390 抽屉内可用，不撑破侧栏）
+   ========================================================= */
+
+.side-tags { margin-top: 2px; }
+.side-tags[hidden] { display: none; }
+.side-tags-list { display: flex; flex-direction: column; gap: 2px; }
+
+.side-tag-item {
+  width: 100%; height: 34px; gap: 9px; padding: 0 10px;
+  border: 0; background: transparent;
+  font-family: inherit; font-size: 12.5px; text-align: left; cursor: pointer;
+}
+.side-tag-item:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+.side-tag-item .side-tag-name { font-weight: 600; }
+
+.side-tag-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: #C99A2E; }
+.side-tag-dot.tg-0 { background: #C99A2E; }
+.side-tag-dot.tg-1 { background: #4F78CE; }
+.side-tag-dot.tg-2 { background: #2B8C83; }
+.side-tag-dot.tg-3 { background: #6B60D2; }
+.side-tag-dot.tg-4 { background: #D27156; }
+
+.side-tag-name {
+  flex: 1; min-width: 0; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+
+.side-tags-toggle {
+  display: flex; align-items: center; justify-content: flex-start;
+  width: 100%; height: 30px; margin-top: 2px; padding: 0 10px;
+  border: 0; border-radius: 8px; background: transparent; color: #7A8593;
+  font-family: inherit; font-size: 11.5px; font-weight: 600; text-align: left; cursor: pointer;
+  transition: background .16s var(--ease), color .16s var(--ease);
+}
+.side-tags-toggle:hover { background: #EEF3F8; color: var(--ink); }
+.side-tags-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+.side-tags-toggle[hidden] { display: none; }
+
+/* ---------- 深色覆盖 ---------- */
+html[data-theme="dark"] .side-tag-dot.tg-0 { background: #E8C176; }
+html[data-theme="dark"] .side-tag-dot.tg-1 { background: #A3BCF7; }
+html[data-theme="dark"] .side-tag-dot.tg-2 { background: #86D6CB; }
+html[data-theme="dark"] .side-tag-dot.tg-3 { background: #B8B2F3; }
+html[data-theme="dark"] .side-tag-dot.tg-4 { background: #F1A792; }
+html[data-theme="dark"] .side-tags-toggle { color: #6E7B8C; }
+html[data-theme="dark"] .side-tags-toggle:hover { background: #19222E; color: var(--ink); }
+
+/* ---------- 窄屏（≤1080 抽屉内） ---------- */
+@media (max-width: 1080px) {
+  .side-tag-item { height: 36px; }
+  .side-tags-toggle { height: 32px; }
+}

@@ -1,0 +1,89 @@
+/* =========================================================
+   Nest台账 · 独立功能模块样式（v2 配色 + 深色）
+   （favicon 图标、模型列表弹窗；与主样式分离，避免继续堆叠）
+   ========================================================= */
+
+/* ---------- 中转站官网图标（卡片 / 表格 / 详情左侧） ---------- */
+.relay-tile {
+  position: relative; display: grid; place-items: center; flex: none;
+  width: 46px; height: 46px; border-radius: 14px; overflow: hidden;
+  border: 1px solid rgba(28, 31, 36, .06);
+  background: #FFFFFF;
+  box-shadow: 0 5px 10px -8px rgba(48, 96, 144, .35);
+}
+.relay-tile.sm { width: 34px; height: 34px; border-radius: 10px; }
+.relay-tile .relay-favicon { width: 60%; height: 60%; object-fit: contain; }
+.relay-tile.sm .relay-favicon { width: 62%; height: 62%; }
+.relay-tile .monogram { width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
+.relay-tile .monogram { display: none; }
+.relay-tile.is-broken .relay-favicon { display: none; }
+.relay-tile.is-broken .monogram { display: grid; }
+.record-card.is-terminal .relay-tile { filter: grayscale(1); opacity: .6; box-shadow: none; }
+.ledger-table tbody tr.is-terminal .relay-tile { filter: grayscale(1); opacity: .6; box-shadow: none; }
+
+/* ---------- 名称左侧的「获取网站图标」按钮 ---------- */
+.name-row { display: flex; align-items: center; gap: 8px; }
+.name-row .input { flex: 1; min-width: 0; }
+.name-favicon-btn {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 1px solid var(--line-strong); border-radius: 11px; background: var(--surface); color: var(--muted);
+  cursor: pointer; transition: border-color .15s, background .15s, color .15s, transform .12s;
+}
+.name-favicon-btn:hover { border-color: var(--teal); background: var(--teal-tint); color: var(--teal); }
+.name-favicon-btn:active { transform: scale(.96); }
+.name-favicon-btn:disabled { opacity: .55; cursor: default; }
+.name-favicon-btn[hidden] { display: none; }
+.name-favicon-btn svg { width: 20px; height: 20px; }
+.name-favicon-btn .name-favicon-img { width: 22px; height: 22px; object-fit: contain; border-radius: 4px; }
+.name-favicon-btn .name-favicon-img[hidden] { display: none; }
+.name-favicon-btn .name-favicon-fallback[hidden] { display: none; }
+.name-favicon-btn.is-broken { border-style: dashed; }
+
+/* 名称右侧「一键获取」（显式回填名称 + 图标；失败不清空已填内容） */
+.name-fetch-btn {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  height: 44px; padding: 0 14px;
+  border: 1px solid var(--teal); border-radius: 11px;
+  background: var(--teal-tint); color: var(--teal-deep);
+  font-family: var(--font-sans); font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap;
+  cursor: pointer; transition: border-color .15s, background .15s, color .15s, transform .12s, opacity .15s;
+}
+.name-fetch-btn:hover { background: var(--teal-soft); }
+.name-fetch-btn:active { transform: scale(.97); }
+.name-fetch-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.name-fetch-btn:disabled { opacity: .55; cursor: default; }
+.name-fetch-btn[hidden] { display: none; }
+
+/* ---------- 模型列表弹窗 ---------- */
+.modal-models { width: min(620px, calc(100vw - 32px)); }
+.models-fetch-btn { height: 34px; padding: 0 12px; font-size: 12.5px; }
+.models-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.models-status strong { color: var(--ink); font-weight: 700; }
+.models-status .tag { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 999px; background: var(--amber-soft); color: var(--amber-deep); font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+.models-status .tag.is-proto { background: var(--blue-soft); color: var(--blue-deep); }
+.models-search { margin-bottom: 10px; }
+.models-list { max-height: min(46vh, 380px); overflow-y: auto; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.models-group-title { margin: 8px 6px 4px; color: var(--faint); font-size: 10.5px; font-weight: 700; letter-spacing: .08em; }
+.models-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 9px; font-size: 13px; line-height: 1.4; cursor: pointer; }
+.models-item:hover { background: var(--surface-3); }
+.models-item input { flex: none; width: 15px; height: 15px; margin: 0; accent-color: #1C6B66; }
+.models-item .name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.models-item.is-stale .name { color: var(--muted); text-decoration: line-through; }
+.models-item .stale-tag { flex: none; height: 18px; padding: 0 6px; border-radius: 999px; background: var(--coral-soft); color: var(--coral-deep); font-size: 10px; font-weight: 700; line-height: 18px; }
+.models-empty { padding: 22px 12px; color: var(--faint); font-size: 12.5px; text-align: center; }
+.models-foot-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.models-foot-actions .spacer { flex: 1; }
+
+html[data-theme="dark"] .relay-tile { background: #1A2430; border-color: #2A3644; }
+html[data-theme="dark"] .name-favicon-btn { background: var(--surface); border-color: var(--line-strong); color: var(--muted); }
+html[data-theme="dark"] .name-favicon-btn:hover { border-color: var(--teal); background: var(--teal-tint); color: var(--teal-deep); }
+html[data-theme="dark"] .name-fetch-btn { border-color: var(--teal); background: var(--teal-tint); color: var(--teal-deep); }
+html[data-theme="dark"] .name-fetch-btn:hover { background: rgba(70, 170, 157, .22); }
+html[data-theme="dark"] .models-item input { accent-color: #46AA9D; }
+
+@media (max-width: 520px) {
+  .modal-models { width: calc(100vw - 20px); }
+  .models-list { max-height: 52vh; }
+  .models-foot-actions .btn { height: 36px; }
+  .name-fetch-btn { padding: 0 10px; font-size: 12px; }
+}
