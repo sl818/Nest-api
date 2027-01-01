@@ -15,8 +15,8 @@
 
 /* 正式 Ed25519 公钥（hex，64 字符；公钥非秘密；对应私钥由维护者离线保管） */
 const NEST_UPD_PUBLIC_KEY_HEX = 'f9e9f76d74df8001ec2f46cdb77fefe69906505e1fb7476fd0156bcfc577b6c2';
-/* 内置更新源（默认内置 GitHub 正式主源；运维可在 config.php 用非空数组 update_manifest_urls 覆盖，空数组回退内置源） */
-const NEST_UPD_BUILTIN_MANIFEST_URLS = ['https://raw.githubusercontent.com/sl818/Nest-api/main/update.json'];
+/* 内置更新源（jsDelivr 在前、GitHub raw 在后按序回退；运维可在 config.php 用非空数组 update_manifest_urls 覆盖，空数组回退内置源） */
+const NEST_UPD_BUILTIN_MANIFEST_URLS = ['https://cdn.jsdelivr.net/gh/sl818/Nest-api-releases@main/update.json', 'https://raw.githubusercontent.com/sl818/Nest-api/main/update.json'];
 const NEST_UPD_MANIFEST_MAX_BYTES = 524288;
 const NEST_UPD_HTTP_TIMEOUT = 10;
 const NEST_UPD_CACHE_TTL = 900;
@@ -562,6 +562,90 @@ function nest_upd_fetch_manifest(array $urls, $allowHttp, $publicKeyHex = NEST_U
         return ['ok' => false, 'code' => $last200Failure];
     }
     return ['ok' => false, 'code' => 'update_fetch_failed'];
+}
+
+/* =========================================================
+   更新包下载与多候选回退（不读写站点文件，仅经 nest_http_get 拉字节并核哈希）
+   ========================================================= */
+
+/**
+ * 根据已验签的 package_url 推导有序下载候选（首元素恒为 package_url 本身）：
+ * - 仅当 package_url 严格匹配 jsDelivr 版本 tag 更新包模板且 tag 与包版本一致时，追加同仓 GitHub raw 与 GitHub Release 两个备用候选；
+ * - 其它自定义包地址（含本地测试 http 假源）只返回主地址本身，不擅自构造外网候选。
+ */
+function nest_upd_package_fallback_urls($packageUrl, $allowHttp = false)
+{
+    if (!is_string($packageUrl) || $packageUrl === '') {
+        return [];
+    }
+    $primary = trim($packageUrl);
+    if (!nest_upd_is_valid_source_url($primary, (bool)$allowHttp)) {
+        return [];
+    }
+    $urls = [$primary];
+    if (preg_match('~^https://cdn\.jsdelivr\.net/gh/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)@(V\d+\.\d+)/packages/(V\d+\.\d+)/nest-ledger-update\.zip$~', $primary, $m) === 1
+        && $m[3] === $m[4]
+        && $m[1] !== '.' && $m[1] !== '..' && $m[2] !== '.' && $m[2] !== '..') {
+        $raw = 'https://raw.githubusercontent.com/' . $m[1] . '/' . $m[2] . '/' . $m[3] . '/packages/' . $m[4] . '/nest-ledger-update.zip';
+        $rel = 'https://github.com/' . $m[1] . '/' . $m[2] . '/releases/download/' . $m[3] . '/nest-ledger-update.zip';
+        foreach ([$raw, $rel] as $u) {
+            if (nest_upd_is_valid_source_url($u, (bool)$allowHttp)) {
+                $urls[] = $u;
+            }
+        }
+    }
+    return array_values(array_unique($urls));
+}
+
+/**
+ * 按有序候选 URL 下载更新包字节并逐个核对 size 与 sha256：
+ * - 网络异常、非 200、overflow、空 body：继续下一候选；
+ * - HTTP 200 但 size / sha256 不符：丢弃字节并继续下一候选（签名哈希固定，错内容永不采用）；
+ * - 全部失败：若见过 200 但哈希不符返回 bad_hash，否则返回 package_fetch_failed。
+ * 返回 ['ok'=>bool, 'code'=>..., 'body'=>..., 'host'=>...]，不落任何文件。
+ */
+function nest_upd_fetch_package_bytes(array $candidateUrls, $expectedSize, $expectedSha256, $allowHttp = false, $timeoutSec = 45)
+{
+    $badRet = function ($code) {
+        return ['ok' => false, 'code' => $code, 'body' => '', 'host' => ''];
+    };
+    if ((!is_int($expectedSize) && !is_string($expectedSize)) || preg_match('/^\d+$/', (string)$expectedSize) !== 1) {
+        return $badRet('bad_hash');
+    }
+    $expectedSize = (int)$expectedSize;
+    if ($expectedSize < 1 || $expectedSize > NEST_UPD_PACKAGE_MAX_BYTES || !is_string($expectedSha256) || preg_match('/^[0-9a-f]{64}$/', $expectedSha256) !== 1) {
+        return $badRet('bad_hash');
+    }
+    $t = (int)$timeoutSec;
+    if ($t < 5 || $t > 120) {
+        $t = 45;
+    }
+    $sawBadHash = false;
+    foreach ($candidateUrls as $u) {
+        if (!is_string($u) || !nest_upd_is_valid_source_url($u, (bool)$allowHttp)) {
+            continue;
+        }
+        $res = null;
+        try {
+            $res = nest_http_get($u, ['Accept: application/zip, application/octet-stream'], $t, NEST_UPD_PACKAGE_MAX_BYTES);
+        } catch (Throwable $e) {
+            $res = null;
+        }
+        if (!is_array($res)
+            || !isset($res['status']) || (int)$res['status'] !== 200
+            || !empty($res['overflow'])
+            || !isset($res['body']) || !is_string($res['body']) || $res['body'] === '') {
+            continue;
+        }
+        $body = $res['body'];
+        if (strlen($body) === $expectedSize && hash_equals($expectedSha256, hash('sha256', $body))) {
+            $parts = parse_url($u);
+            $host = is_array($parts) && isset($parts['host']) ? (string)$parts['host'] : '';
+            return ['ok' => true, 'code' => 'ok', 'body' => $body, 'host' => $host];
+        }
+        $sawBadHash = true;
+    }
+    return $badRet($sawBadHash ? 'bad_hash' : 'package_fetch_failed');
 }
 
 /* =========================================================
@@ -1804,22 +1888,16 @@ function nest_upd_prepare($siteRoot, array $cfg, PDO $pdo)
         if (!is_dir($upDir) || !is_writable($upDir) || !is_writable($siteRoot)) {
             return ['ok' => false, 'code' => 'perm_denied'];
         }
-        $res = null;
-        try {
-            $res = nest_http_get($m['package_url'], ['Accept: application/zip, application/octet-stream'], 60, NEST_UPD_PACKAGE_MAX_BYTES);
-        } catch (Throwable $e) {
-            $res = null;
+        $pkgUrls = nest_upd_package_fallback_urls($m['package_url'], $allowHttp);
+        if (empty($pkgUrls)) {
+            return ['ok' => false, 'code' => 'bad_manifest'];
         }
-        if (!is_array($res)
-            || !isset($res['status']) || (int)$res['status'] !== 200
-            || !empty($res['overflow'])
-            || !isset($res['body']) || !is_string($res['body']) || $res['body'] === '') {
-            return ['ok' => false, 'code' => 'package_fetch_failed'];
+        $pkgDl = nest_upd_fetch_package_bytes($pkgUrls, (int)$m['size'], $m['sha256'], $allowHttp, 45);
+        if (empty($pkgDl['ok']) || !isset($pkgDl['body']) || !is_string($pkgDl['body'])) {
+            $pc = isset($pkgDl['code']) && ($pkgDl['code'] === 'bad_hash' || $pkgDl['code'] === 'package_fetch_failed') ? $pkgDl['code'] : 'package_fetch_failed';
+            return ['ok' => false, 'code' => $pc];
         }
-        $zipBody = $res['body'];
-        if (strlen($zipBody) !== (int)$m['size'] || !hash_equals($m['sha256'], hash('sha256', $zipBody))) {
-            return ['ok' => false, 'code' => 'bad_hash'];
-        }
+        $zipBody = $pkgDl['body'];
         /* 生成不冲突的 12 位 hex id */
         $id = '';
         for ($try = 0; $try < 20; $try++) {

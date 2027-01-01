@@ -1,6 +1,6 @@
 # Nest 台账 · Docker 部署说明（DOCKER.md）
 
-> 适用版本：V0.47（镜像由仓库根 `Dockerfile` 构建，编排见 `docker-compose.yml`）。
+> 适用版本：V0.48（镜像由仓库根 `Dockerfile` 构建，编排见 `docker-compose.yml`）。
 > 设计口径：**一条命令起栈 `docker compose up -d --build` + 一次浏览器安装向导 `/install/`**。
 > 本方案**不写 `config.php`、不设 `NEST_CONFIG` / `NEST_APP_SECRET` / `NEST_SECRET_FILE`**；数据库由安装器建表，compose 只创建空库。
 
