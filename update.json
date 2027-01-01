@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "version": "V0.47",
+  "channel": "stable",
+  "package_url": "https://github.com/sl818/Nest-api/releases/download/V0.47/nest-ledger-update.zip",
+  "sha256": "6d424a0ec347809a554b1e8328a6be2cabb5a596e796ace9ac4c10ef302bcb04",
+  "size": 4115929,
+  "delete": [],
+  "announcement": null,
+  "signature": "4fa9d485a6836ae0523847561f90f9dacd83217af1a72017c340f09dc1c62b2b15e3a3761cbe03490e81ae7a80e650629934418fa3bab953621c285a3d162d0e"
+}
