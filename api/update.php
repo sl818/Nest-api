@@ -6,8 +6,8 @@
  * POST {action:'status'}          同 GET status
  * POST {action:'announcement'}    同 GET announcement
  * POST {action:'check'}           手动检查更新（需 CSRF；30 秒冷却；拉取清单 + 验签 + 写缓存）
- * POST {action:'dismiss', id}     关闭公告（需 CSRF；写 app_state 关闭映射）
- * POST {action:'popup_dismiss'}   记录登录后更新弹窗关闭记忆（需 CSRF；写 app_state 键 upd.popup.dismiss）
+ * POST {action:'dismiss', id}     关闭公告（需 CSRF；写 app_state 关闭映射，并记已读公告）
+ * POST {action:'popup_dismiss'}   手动记录已升版本 / 已读公告（需 CSRF；写 app_state 键 upd.popup.dismiss；弹窗「稍后再说」不调用）
  * POST {action:'prepare'}         下载并准备更新（仅登录 + CSRF；校验签名与哈希后暂存并备份，不改站点业务文件）
  * POST {action:'apply'}           执行覆盖（需新鲜会话；原子覆盖并健康核对，失败自动回滚）
  * POST {action:'rollback'}        回滚到备份（需新鲜会话；幂等，可重复重试）
@@ -251,11 +251,13 @@ try {
         if (!nest_upd_dismiss_id($pdo, $id)) {
             nest_fail('更新服务暂时不可用，请稍后重试', 500, ['code' => 'update_error']);
         }
+        /* 关闭公告即已读：同步写入弹窗关闭记忆的「已读公告」（保留已升版本） */
+        nest_upd_popup_record($pdo, '', $id);
         nest_audit('announcement_dismiss', $id);
         nest_json(['ok' => true, 'id' => $id]);
     }
 
-    /* ---------- popup_dismiss：登录后更新弹窗关闭记忆（仅 POST + CSRF） ---------- */
+    /* ---------- popup_dismiss：手动记录已升版本 / 已读公告（仅 POST + CSRF；弹窗稍后再说不再调用） ---------- */
     if ($action === 'popup_dismiss') {
         $version = isset($in['version']) && is_string($in['version']) ? $in['version'] : '';
         $annId = isset($in['annId']) && is_string($in['annId']) ? $in['annId'] : '';
@@ -328,6 +330,11 @@ try {
                     $auditEvent = 'update_prepare';
                     $auditDetail = 'ok:' . (isset($r['toVersion']) && is_string($r['toVersion']) ? $r['toVersion'] : '');
                 } elseif ($action === 'apply') {
+                    /* 升级成功：服务端记录「已升版本」（保留已读公告），后续不再对该版本弹窗 */
+                    $appliedVer = isset($r['toVersion']) && is_string($r['toVersion']) ? $r['toVersion'] : '';
+                    if ($appliedVer !== '') {
+                        nest_upd_popup_record($pdo, $appliedVer, '');
+                    }
                     $out = [
                         'ok' => true,
                         'mode' => 'bt',

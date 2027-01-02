@@ -3,11 +3,12 @@
    登录后更新弹窗（K 轮）
    - 登录就绪后异步静默检查（先 GET status 读缓存；缓存缺失或超 900s TTL 才 POST check），
      不阻塞登录与首页渲染；失败一律静默
-   - 有新版本或未读公告时弹窗：版本号、包大小、公告标题（按 level 映射）与正文纯文本
+   - 有新版本或未过期公告时弹窗：版本号、包大小、公告标题（按 level 映射）与正文纯文本
    - 「立即更新」在弹窗内走 prepare + apply 分阶段进度（下载中→验签→备份→覆盖→完成），
      完成后自动刷新；失败显示服务端中文错误并支持「重试」「关闭」
-   - 关闭弹窗通过 POST popup_dismiss 记住当前版本号 / 公告 id（服务端 app_state），
-     同版本同公告下次登录不再弹；新版本或新公告再弹；不写本机存储
+   - 「稍后再说」/ 关闭按钮 / ESC / 遮罩只收起本次弹窗，不写服务端记忆：只要还有未升的新版
+     或未过期公告，每次刷新页面和重新登录都会再次弹出；升级成功（服务端记录已升版本）或
+     公告过期 / 已读（服务端记录已读公告）后不再弹；不写本机存储
    - Docker 模式只显示提示与「稍后再说」，不显示「立即更新」
    - 全部动态内容 textContent；事件全部 addEventListener；无 innerHTML / 内联事件
    ========================================================= */
@@ -32,7 +33,7 @@
     var popupMode = 'bt';
     var flowState = 'idle';
     var dismissedState = { version: null, annId: null };
-    var shownState = { hasVer: false, hasAnn: false, latestVersion: '', annId: '' };
+    var shownState = { hasVer: false, hasAnn: false };
     var currentData = null;
     var progressTimers = [];
 
@@ -242,9 +243,7 @@
       popupMode = data.mode === 'docker' ? 'docker' : 'bt';
       shownState = {
         hasVer: hasVer,
-        hasAnn: hasAnn,
-        latestVersion: hasVer ? data.latestVersion : '',
-        annId: hasAnn ? data.announcement.id : ''
+        hasAnn: hasAnn
       };
 
       h2.textContent = (hasVer && hasAnn) ? '发现新版本与公告' : (hasVer ? '发现新版本' : '有新公告');
@@ -284,21 +283,7 @@
       }
     }
 
-    /* ================= 关闭与关闭记忆 ================= */
-    function sendDismiss() {
-      var payload = {
-        action: 'popup_dismiss',
-        version: shownState.hasVer ? shownState.latestVersion : (dismissedState.version || ''),
-        annId: shownState.hasAnn ? shownState.annId : (dismissedState.annId || '')
-      };
-      dismissedState = {
-        version: payload.version || null,
-        annId: payload.annId || null
-      };
-      NL.apiRequest('update.php', { body: payload, skipAuthRedirect: true }).catch(function () {
-        /* 静默：写入失败不影响本次关闭，下次登录可能再次提示 */
-      });
-    }
+    /* ================= 关闭（不写服务端记忆，下次刷新 / 重新登录仍弹） ================= */
     function closePopupHard() {
       clearProgressTimers();
       if (dialog.open) {
@@ -308,7 +293,7 @@
     }
     function closeByUser() {
       if (flowState === 'preparing' || flowState === 'applying') return;
-      sendDismiss();
+      /* 「稍后再说」不再写服务端关闭记忆：只要还有未升新版或未过期公告，刷新 / 重登都会再弹 */
       closePopupHard();
     }
 
@@ -440,6 +425,8 @@
 
     function maybeShowPopup(data) {
       if (!data || dialog.open) return;
+      /* 服务端关闭记忆只记已升版本 / 已读公告（稍后再说不再写入）：
+         未升新版（updateAvailable 且未等于已升版本）或未过期公告（且未等于已读公告）即弹 */
       var dis = (data.popupDismissed && typeof data.popupDismissed === 'object') ? data.popupDismissed : {};
       dismissedState = {
         version: (typeof dis.version === 'string' && dis.version !== '') ? dis.version : null,

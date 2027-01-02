@@ -2,13 +2,13 @@
 
 官方订阅与 API 中转站的管理台账：记录订阅 / 中转站的接入地址、加密保存的 API 密钥、额度卡余额、用量类型与货源分组、付费周期与到期提醒、模型目录与站点图标，支持 JSON 备份导入导出。
 
-版本发布与安装包下载：见下方「下载与安装」与 [GitHub Releases 下载页](https://github.com/sl818/Nest-api-releases/releases/tag/V0.51)。
+版本发布与安装包下载：见下方「下载与安装」与 [GitHub Releases 下载页](https://github.com/sl818/Nest-api-releases/releases/tag/V0.52)。
 
-## 下载与安装（当前版本 V0.51）
+## 下载与安装（当前版本 V0.52）
 
-- **Releases 下载页**：[https://github.com/sl818/Nest-api-releases/releases/tag/V0.51](https://github.com/sl818/Nest-api-releases/releases/tag/V0.51)（版本说明、实测 SHA256 与历史版本）。
-- **全新安装包（含新版安装向导）**：国内推荐 jsDelivr 直链 [下载 nest-ledger-full.zip](https://cdn.jsdelivr.net/gh/sl818/Nest-api-releases@V0.51/packages/V0.51/nest-ledger-full.zip)；GitHub 备用 [nest-ledger-full.zip](https://github.com/sl818/Nest-api-releases/releases/download/V0.51/nest-ledger-full.zip)。含 `install/index.php` 与 `schema.sql`，供首次建站使用（上传解压到站点根目录，按下方「部署（宝塔）」步骤完成安装，装完立即删除 `install/` 与 `install.token`）。
-- **更新包（已装站点升级 / 在线热更新）**：jsDelivr 直链 [下载 nest-ledger-update.zip](https://cdn.jsdelivr.net/gh/sl818/Nest-api-releases@V0.51/packages/V0.51/nest-ledger-update.zip)；GitHub 备用 [nest-ledger-update.zip](https://github.com/sl818/Nest-api-releases/releases/download/V0.51/nest-ledger-update.zip)。不含 `install/`，覆盖不影响 `config.php`；已装站点手工升级用它，**切勿**用完整包覆盖已安装站点。
+- **Releases 下载页**：[https://github.com/sl818/Nest-api-releases/releases/tag/V0.52](https://github.com/sl818/Nest-api-releases/releases/tag/V0.52)（版本说明、实测 SHA256 与历史版本）。
+- **全新安装包（含新版安装向导）**：国内推荐 jsDelivr 直链 [下载 nest-ledger-full.zip](https://cdn.jsdelivr.net/gh/sl818/Nest-api-releases@V0.52/packages/V0.52/nest-ledger-full.zip)；GitHub 备用 [nest-ledger-full.zip](https://github.com/sl818/Nest-api-releases/releases/download/V0.52/nest-ledger-full.zip)。含 `install/index.php` 与 `schema.sql`，供首次建站使用（上传解压到站点根目录，按下方「部署（宝塔）」步骤完成安装，装完立即删除 `install/` 与 `install.token`）。
+- **更新包（已装站点升级 / 在线热更新）**：jsDelivr 直链 [下载 nest-ledger-update.zip](https://cdn.jsdelivr.net/gh/sl818/Nest-api-releases@V0.52/packages/V0.52/nest-ledger-update.zip)；GitHub 备用 [nest-ledger-update.zip](https://github.com/sl818/Nest-api-releases/releases/download/V0.52/nest-ledger-update.zip)。不含 `install/`，覆盖不影响 `config.php`；已装站点手工升级用它，**切勿**用完整包覆盖已安装站点。
 - **Docker 部署**：直接克隆源码仓 `https://github.com/sl818/Nest-api`（根目录已含 `Dockerfile`、`docker-compose.yml` 与 [DOCKER.md](DOCKER.md)）。两个 zip 发布包**不含** Docker 编排文件，请勿用 zip 当 Docker 构建上下文。
 
 ## 技术栈
@@ -26,7 +26,7 @@
 ## 部署（宝塔）
 
 1. 新建站点（PHP 8.1+、MySQL 5.7/8.0），申请 SSL 并开启强制 HTTPS；在宝塔新建一个**空的** MySQL 数据库（字符集 utf8mb4）。
-2. 下载并上传**完整包**（`nest-ledger-full.zip`，含 `install/`、`schema.sql`、`api/`、`assets/`、`index.html`）：下载入口统一为 Releases 下载页 `https://github.com/sl818/Nest-api-releases/releases` 或 jsDelivr 完整包直链 `https://cdn.jsdelivr.net/gh/sl818/Nest-api-releases@V0.51/packages/V0.51/nest-ledger-full.zip`（国内服务器/网络推荐 jsDelivr 直链，具体版本 tag、SHA256 与实测大小以 Releases 页正文为准）。将完整包上传到站点根目录并解压（**不要**直接上传整个仓库目录，以免带入 `.git/`、`tests/`、`config.php` 等敏感或非运行文件）。
+2. 下载并上传**完整包**（`nest-ledger-full.zip`，含 `install/`、`schema.sql`、`api/`、`assets/`、`index.html`）：下载入口统一为 Releases 下载页 `https://github.com/sl818/Nest-api-releases/releases` 或 jsDelivr 完整包直链 `https://cdn.jsdelivr.net/gh/sl818/Nest-api-releases@V0.52/packages/V0.52/nest-ledger-full.zip`（国内服务器/网络推荐 jsDelivr 直链，具体版本 tag、SHA256 与实测大小以 Releases 页正文为准）。将完整包上传到站点根目录并解压（**不要**直接上传整个仓库目录，以免带入 `.git/`、`tests/`、`config.php` 等敏感或非运行文件）。
 3. 在站点根目录创建 `install.token`（权限 `600`，内容任意非空一行即可）：安装向导只校验该文件存在且非空。`config.php` 不用手写——向导第 3 步会原子生成（含 64 位 hex `app_secret`，权限 `0640`，不回显）；`app_secret` 默认就保存在 `config.php`（标准拓扑，无需迁移），`config.example.php` 仍保留为配置模板，可选进阶的 `NEST_APP_SECRET` / `NEST_SECRET_FILE` 与后续迁移见 [SECURITY.md](SECURITY.md) §2。
 4. Nginx 站点配置加入以下规则（**安装前**直接用这份规则，不要给 `/install/` 写任何 `location` 规则；装完删掉 `install/` 与 `install.token` 后再追加三条拒绝规则；每次修改后执行 `nginx -t && nginx -s reload`）：
    ```nginx
@@ -62,7 +62,7 @@
 - **在线热更新与公告（随包含该功能的版本提供）**：登录后「设置 → 更新与公告」可检查更新与查看/关闭公告；启用宝塔在线升级时按「下载并准备更新（验签/暂存/备份，不改站点文件）→ 立即更新（覆盖并健康检查，失败自动回滚）→ 需要时可回滚」执行，覆盖与回滚需新鲜会话验证（过期输入当前密码即可自动继续）。服务端只接受白名单 HTTPS 更新源（默认内置双源：jsDelivr 在前、GitHub raw 在后按序回退；亦可用 `config.php` 可选数组 `update_manifest_urls` 覆盖）与内嵌 Ed25519 公钥签名的清单，绝不接受页面传入任意 URL。包下载主地址为 jsDelivr 版本 tag 固定地址，并按内置候选顺序自动换源重试（每候选独立核 `sha256` 与大小）。
 - **存量 V0.47 用户更新源切换**：若服务器访问 GitHub raw 连接重置导致 V0.47 检查更新失败，可在 `config.php` 返回数组中临时加一行 `'update_manifest_urls' => ['https://cdn.jsdelivr.net/gh/sl818/Nest-api-releases@main/update.json'],`（只改更新源、不动 `app_secret`），点「检查更新」走 jsDelivr 在线升级；升到带双源内置的新版本后删除该行或改为 `[]` 即回退内置双源。也可手工下载 jsDelivr 更新包覆盖一次完成切换。从首个带在线热更新的旧版（如 V0.46）升级该首个版本仍需手工上传 `nest-ledger-update.zip`（更新包）解压覆盖（带 `assets/`、不碰 `config.php`）。**切勿把含 `install/` 的完整包覆盖到已安装站点**（`install.lock` 与 `install/` 同时存在会触发 `install_residue` 拒绝登录）。热更新不会写入 `config.php`、`install*`、`data/` 或 `.user.ini`；松散备份在站点内 `data/update/` 下（不含 `config.php`），务必保证 Nginx `location ^~ /data/ { deny all; return 404; }` 生效，详见 [SECURITY.md](SECURITY.md) §5.9。
 - **Docker 部署**：不支持容器内在线覆盖（服务端硬拒），按 [DOCKER.md](DOCKER.md) §6 在宿主机更新源码后执行 `docker compose build --pull && docker compose up -d` 重建镜像。
-- **登录后更新弹窗（V0.49 起）**：登录进入首页后会在后台静默检查更新（先读本地缓存状态；缓存缺失或超过 15 分钟才后台检查，失败静默不打扰，不阻塞登录与首页渲染），有新版本或未读公告时自动弹窗：显示版本号、包大小、公告标题与正文（纯文本），按钮「立即更新」「稍后再说」。点「立即更新」在弹窗内按阶段完成 下载中 → 验签 → 备份 → 覆盖 → 完成 并自动刷新页面；失败显示原因可「重试」或「关闭」。关闭弹窗会把当前展示的版本号 / 公告 id 记入服务端 `app_state`（键 `upd.popup.dismiss`），同版本同公告下次登录不再弹，出现新版本或新公告再弹；与设置页原有「更新与公告」入口及公告关闭互不影响。Docker 版弹窗只提示版本信息与宿主机重建命令，不显示「立即更新」按钮。
+- **登录后更新弹窗（V0.49 起）**：登录进入首页后会在后台静默检查更新（先读本地缓存状态；缓存缺失或超过 15 分钟才后台检查，失败静默不打扰，不阻塞登录与首页渲染），有新版本或未读公告时自动弹窗：显示版本号、包大小、公告标题与正文（纯文本），按钮「立即更新」「稍后再说」。点「立即更新」在弹窗内按阶段完成 下载中 → 验签 → 备份 → 覆盖 → 完成 并自动刷新页面；失败显示原因可「重试」或「关闭」。点「稍后再说」、关闭按钮、ESC 或遮罩只收起本次弹窗、不写服务端关闭记忆——只要还有未升的新版或未过期公告，每次刷新页面和重新登录都会再次弹出；升级成功后服务端记录「已升版本」、关闭公告记录「已读公告」（键 `upd.popup.dismiss`，只记这两类），升完新版或公告过期 / 已读后不再弹；与设置页原有「更新与公告」入口及公告关闭互不影响。Docker 版弹窗只提示版本信息与宿主机重建命令，不显示「立即更新」按钮。
 - **热更新文件属主提示**：若站点目录或文件属主为 `root`（热更新提示权限不足或预检拒绝），请先在宝塔终端执行 `chown -R www:www <站点目录>`（例如 `/www/wwwroot/你的域名`）再重试热更新；`.user.ini` 报错可忽略（该文件通常设置了防篡改属性，不参与热更新写入）。
 - **站点地址（`site_url`，V0.46 起通知直达链接依赖）**：新装由安装向导第 3 步自动写入 `config.php`，默认按当前访问地址带出（根目录 `https://域名`，子目录 `https://域名/子目录`，末尾斜杠可有可无）。**存量升级**若 `config.php` 中没有 `site_url`，建议手工补填 `'site_url' => 'https://你的域名[/子目录]',`（该键非密钥、不影响加密配置，**不要改 `app_secret`**）；不补填时 Web 触发仍按当前请求域名与子目录生成绝对链接，但计划任务 CLI 没有请求上下文，通知正文会省略「直达链接」行（不会输出相对路径）。
 - **升级期间**需临时授予数据库账号 `CREATE`、`INDEX`、`ALTER` 权限：`nest_ensure_schema()` 在版本升级时可能执行 `CREATE TABLE IF NOT EXISTS`、`CREATE INDEX`、`ALTER TABLE`（补列 / 扩展额度精度）；升级完成并确认功能正常后**收回**这些权限，日常运行只保留 `SELECT`、`INSERT`、`UPDATE`、`DELETE`。

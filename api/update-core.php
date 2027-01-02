@@ -862,7 +862,9 @@ function nest_upd_dismiss_id($pdo, $id)
 }
 
 /**
- * 读取登录后更新弹窗关闭记忆：固定返回 ['version' => string|null, 'annId' => string|null]。
+ * 读取服务端关闭记忆（已升版本 / 已读公告）：固定返回 ['version' => string|null, 'annId' => string|null]。
+ * 只采信新格式（v=2）：version = 已升版本（升级成功后写入），annId = 已读公告（关闭公告后写入）。
+ * 旧格式（无 v 标记，V0.51 及之前「稍后再说」写入）一律忽略，返回 null 字段；
  * 只认合法版本（V主.次，≤16）与合法公告 id（[A-Za-z0-9._-]{1,64}）；容错解析失败返回 null 字段。
  */
 function nest_upd_popup_dismiss_get($pdo)
@@ -871,7 +873,7 @@ function nest_upd_popup_dismiss_get($pdo)
     try {
         $raw = nest_state_get($pdo, NEST_UPD_POPUP_DISMISS_KEY, '');
         $data = is_string($raw) ? json_decode($raw, true) : null;
-        if (!is_array($data)) {
+        if (!is_array($data) || !isset($data['v']) || $data['v'] !== 2) {
             return $out;
         }
         if (isset($data['version']) && is_string($data['version'])
@@ -889,8 +891,8 @@ function nest_upd_popup_dismiss_get($pdo)
 }
 
 /**
- * 记录登录后更新弹窗关闭记忆（幂等覆盖）：$version / $annId 允许空串（表示本次未展示该项）。
- * 参数非法或写库失败返回 false。
+ * 写入服务端关闭记忆（整条覆盖，供 popup_dismiss 动作使用）：$version 为已升版本、$annId 为已读公告，
+ * 允许空串（表示该项未记录）；写新格式 {version, annId, ts, v:2}。参数非法或写库失败返回 false。
  */
 function nest_upd_popup_dismiss_set($pdo, $version, $annId)
 {
@@ -904,7 +906,43 @@ function nest_upd_popup_dismiss_set($pdo, $version, $annId)
         if ($annId !== '' && preg_match('/^[A-Za-z0-9._-]{1,64}$/', $annId) !== 1) {
             return false;
         }
-        $json = json_encode(['version' => $version, 'annId' => $annId, 'ts' => time()], JSON_UNESCAPED_SLASHES);
+        $json = json_encode(['version' => $version, 'annId' => $annId, 'ts' => time(), 'v' => 2], JSON_UNESCAPED_SLASHES);
+        if (!is_string($json)) {
+            return false;
+        }
+        nest_state_set($pdo, NEST_UPD_POPUP_DISMISS_KEY, $json);
+        return true;
+    } catch (Throwable $e) {
+        return false;
+    }
+}
+
+/**
+ * 合并记录「已升版本」或「已读公告」（服务端真实动作写入，弹窗「稍后再说」不调用）：
+ * - $version 非空：记为已升版本（apply 成功后调用），保留已记录的 annId；
+ * - $annId 非空：记为已读公告（公告 dismiss 成功后调用），保留已记录的 version；
+ * - 两项都为空：不写入，返回 true。
+ * 写新格式 {version, annId, ts, v:2}；参数非法或写库失败返回 false。
+ */
+function nest_upd_popup_record($pdo, $version, $annId)
+{
+    try {
+        if (!is_string($version) || !is_string($annId)) {
+            return false;
+        }
+        if ($version !== '' && (strlen($version) > 16 || preg_match('/^V\d+\.\d+$/', $version) !== 1)) {
+            return false;
+        }
+        if ($annId !== '' && preg_match('/^[A-Za-z0-9._-]{1,64}$/', $annId) !== 1) {
+            return false;
+        }
+        if ($version === '' && $annId === '') {
+            return true;
+        }
+        $cur = nest_upd_popup_dismiss_get($pdo);
+        $nextVer = $version !== '' ? $version : ($cur['version'] !== null ? $cur['version'] : '');
+        $nextAnn = $annId !== '' ? $annId : ($cur['annId'] !== null ? $cur['annId'] : '');
+        $json = json_encode(['version' => $nextVer, 'annId' => $nextAnn, 'ts' => time(), 'v' => 2], JSON_UNESCAPED_SLASHES);
         if (!is_string($json)) {
             return false;
         }
