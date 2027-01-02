@@ -391,8 +391,9 @@ grep -E "no_secret|secret file permission too open|php notice" /www/wwwlogs/nest
 - 保留策略（当前实现）：
   - `login_attempts`：登录接口按约 1/20 概率清理窗口 4 倍前的旧记录（`nest_login_cleanup()`），导出接口前每次清理；过期行不影响限流判定。
   - `probe_logs`：每次接通测试探活（POST `api/probe.php`）清理 90 天前历史（`NEST_PROBE_RETENTION_DAYS = 90`）；删除记录 / 覆盖导入时按记录 / 全量清理。
-  - `audit_logs`：**当前不自动清理**，会持续增长；建议按运维周期归档 / 清理（例如保留最近 180 天，先备份后删除），并可结合异常告警（Phase 2）。
+  - `audit_logs`：保留 90 天（`NEST_AUDIT_RETENTION_DAYS = 90`，同 `probe_logs` 口径）；`nest_audit()` 写入后按约 1/20 概率（`NEST_AUDIT_CLEANUP_PROBABILITY = 20`，同 `login_attempts` 清理概率口径）触发 `nest_audit_cleanup()`，只删除 `created_at` 早于 90 天前的行（近 90 天绝不误删）；清理失败只写 `error_log`、不影响审计写入与业务。
 - 清理失败（数据库异常等）只写 `error_log`，不影响业务请求；如发现表体积异常增长，先检查定时任务与错误日志。
+- **异常事件告警（ROADMAP §1.2）**：`nest_audit()` 写入后对白名单异常事件经现有通知渠道（通知设置中已开启的 `scmax` Server酱 Max 与 `mail` SMTP）即时推送纯文本告警——`lockout`（每次，按 detail 冷却 600s）、批量 `login_fail`（`NEST_AUDIT_ALERT_LOGIN_FAIL_WINDOW = 600` 秒内累计 ≥ `NEST_AUDIT_ALERT_LOGIN_FAIL_COUNT = 8` 次，全局冷却 1800s）、`export_ok` / `export_fail`（各自冷却 60s）、`key_reveal`（按记录 id 冷却 300s）。冷却状态存 `app_state` 键 `audit.alert.state`（尝试即记 `at`，条目保留 7 天）；发送结果写审计 `audit_alert_sent` / `audit_alert_fail`（detail `event=<事件>;ch=scmax|mail`）。告警文本仅含事件名、非敏感 detail、来源 IP 与时间，不含密码 / 导出密码 / API Key / SendKey / SMTP 密码；告警异常只记日志与审计、不阻断业务请求；未开启任何推送渠道时不发送也不写状态。
 
 ### 5.6 公开日历订阅端点安全说明（ICS）
 
@@ -531,6 +532,7 @@ cd tests && node run-all.js cloud-security.js cloud-theme.js cloud-landing.js cl
 | `export_ok` / `export_fail` | `format=encrypted;count=8` / `bad_password` | 备份导出成功 / 登录密码错误 |
 | `decrypt_fail` | `auth` | 加密备份解锁失败（同时计 `login_attempts` 失败） |
 | `import` | `mode=replace;total=8;added=8;updated=0` | 导入备份 |
+| `audit_alert_sent` / `audit_alert_fail` | `event=lockout;ch=scmax` | 异常事件告警经 SCMax / 邮件发送成功 / 失败（失败不阻断业务；告警白名单与冷却见 §5.5） |
 
 示例查询（只查必要字段，不导出整库；时间条件用 UTC 与 `created_at` 对齐）：
 
@@ -576,6 +578,7 @@ SELECT k, v FROM app_state WHERE k = 'lastExportAt';
 5. **怀疑服务器沦陷**：隔离主机 / 保留取证镜像（含日志），检查 `audit_logs`、Nginx / PHP 日志、是否存在未知定时任务 / 后门文件 / 新增账号；重建服务器后按 §3.4 恢复并更换数据库密码、`app_secret`、管理员密码，确认 `install/`、`install.token` 与历史入口 `api/setup.php` 均已删除。
 6. **可疑导出文件**：加密 `.nestbak` 的导出密码只保存在操作者记忆中，服务端不保存；若怀疑导出密码较弱或泄露，重新导出并生成新的强导出密码，旧文件销毁。
 7. **记录与复盘**：把事件时间线、处置动作、轮换的凭据类型（不写具体值）记录到运维台账，检查是否需要增加监控告警。
+8. **告警送达**：`lockout`、批量 `login_fail`、`export_ok` / `export_fail`、`key_reveal` 会经通知设置中已开启的 Server酱 Max / 邮箱渠道即时推送；若收到非本人操作的告警，按第 1–3 步处置；告警发送结果可在 `audit_logs` 的 `audit_alert_sent` / `audit_alert_fail` 核对（detail 含 `event=<事件>;ch=scmax|mail`）。
 
 ## 8. Phase 2 规划（暂不在本版本实现）
 
@@ -583,7 +586,7 @@ SELECT k, v FROM app_state WHERE k = 'lastExportAt';
 - **客户端口令模式**：导出 / 查看在浏览器端以用户口令加解密（服务端只存密文或传输密文），进一步隔离服务器 root 风险。
 - **磁盘与备份加密自动化**：将 §3 的备份加密、快照加密、密钥与备份分离纳入部署脚本与巡检。
 - **扩展字段加密**：如 `note` 等可能含敏感信息的字段按需加密（当前仅 API Key 字段加密）。
-- **审计保留与告警**：审计日志自动轮转 / 归档、异常登录与导出告警。
+- **审计归档与异常告警**：已落地（2027-01-02，V0.51）：`audit_logs` 90 天概率清理 + 异常事件（`lockout` / 批量 `login_fail` / `export_ok`·`export_fail` / `key_reveal`）经现有通知渠道告警，见 §5.5 与 §7.1。
 
 ---
 

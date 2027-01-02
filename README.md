@@ -2,13 +2,13 @@
 
 官方订阅与 API 中转站的管理台账：记录订阅 / 中转站的接入地址、加密保存的 API 密钥、额度卡余额、用量类型与货源分组、付费周期与到期提醒、模型目录与站点图标，支持 JSON 备份导入导出。
 
-版本发布与安装包下载：见下方「下载与安装」与 [GitHub Releases 下载页](https://github.com/sl818/Nest-api-releases/releases/tag/V0.50)。
+版本发布与安装包下载：见下方「下载与安装」与 [GitHub Releases 下载页](https://github.com/sl818/Nest-api-releases/releases/tag/V0.51)。
 
-## 下载与安装（当前版本 V0.50）
+## 下载与安装（当前版本 V0.51）
 
-- **Releases 下载页**：[https://github.com/sl818/Nest-api-releases/releases/tag/V0.50](https://github.com/sl818/Nest-api-releases/releases/tag/V0.50)（版本说明、实测 SHA256 与历史版本）。
-- **全新安装包（含新版安装向导）**：国内推荐 jsDelivr 直链 [下载 nest-ledger-full.zip](https://cdn.jsdelivr.net/gh/sl818/Nest-api-releases@V0.50/packages/V0.50/nest-ledger-full.zip)；GitHub 备用 [nest-ledger-full.zip](https://github.com/sl818/Nest-api-releases/releases/download/V0.50/nest-ledger-full.zip)。含 `install/index.php` 与 `schema.sql`，供首次建站使用（上传解压到站点根目录，按下方「部署（宝塔）」步骤完成安装，装完立即删除 `install/` 与 `install.token`）。
-- **更新包（已装站点升级 / 在线热更新）**：jsDelivr 直链 [下载 nest-ledger-update.zip](https://cdn.jsdelivr.net/gh/sl818/Nest-api-releases@V0.50/packages/V0.50/nest-ledger-update.zip)；GitHub 备用 [nest-ledger-update.zip](https://github.com/sl818/Nest-api-releases/releases/download/V0.50/nest-ledger-update.zip)。不含 `install/`，覆盖不影响 `config.php`；已装站点手工升级用它，**切勿**用完整包覆盖已安装站点。
+- **Releases 下载页**：[https://github.com/sl818/Nest-api-releases/releases/tag/V0.51](https://github.com/sl818/Nest-api-releases/releases/tag/V0.51)（版本说明、实测 SHA256 与历史版本）。
+- **全新安装包（含新版安装向导）**：国内推荐 jsDelivr 直链 [下载 nest-ledger-full.zip](https://cdn.jsdelivr.net/gh/sl818/Nest-api-releases@V0.51/packages/V0.51/nest-ledger-full.zip)；GitHub 备用 [nest-ledger-full.zip](https://github.com/sl818/Nest-api-releases/releases/download/V0.51/nest-ledger-full.zip)。含 `install/index.php` 与 `schema.sql`，供首次建站使用（上传解压到站点根目录，按下方「部署（宝塔）」步骤完成安装，装完立即删除 `install/` 与 `install.token`）。
+- **更新包（已装站点升级 / 在线热更新）**：jsDelivr 直链 [下载 nest-ledger-update.zip](https://cdn.jsdelivr.net/gh/sl818/Nest-api-releases@V0.51/packages/V0.51/nest-ledger-update.zip)；GitHub 备用 [nest-ledger-update.zip](https://github.com/sl818/Nest-api-releases/releases/download/V0.51/nest-ledger-update.zip)。不含 `install/`，覆盖不影响 `config.php`；已装站点手工升级用它，**切勿**用完整包覆盖已安装站点。
 - **Docker 部署**：直接克隆源码仓 `https://github.com/sl818/Nest-api`（根目录已含 `Dockerfile`、`docker-compose.yml` 与 [DOCKER.md](DOCKER.md)）。两个 zip 发布包**不含** Docker 编排文件，请勿用 zip 当 Docker 构建上下文。
 
 ## 技术栈
@@ -26,7 +26,7 @@
 ## 部署（宝塔）
 
 1. 新建站点（PHP 8.1+、MySQL 5.7/8.0），申请 SSL 并开启强制 HTTPS；在宝塔新建一个**空的** MySQL 数据库（字符集 utf8mb4）。
-2. 下载并上传**完整包**（`nest-ledger-full.zip`，含 `install/`、`schema.sql`、`api/`、`assets/`、`index.html`）：下载入口统一为 Releases 下载页 `https://github.com/sl818/Nest-api-releases/releases` 或 jsDelivr 完整包直链 `https://cdn.jsdelivr.net/gh/sl818/Nest-api-releases@V0.50/packages/V0.50/nest-ledger-full.zip`（国内服务器/网络推荐 jsDelivr 直链，具体版本 tag、SHA256 与实测大小以 Releases 页正文为准）。将完整包上传到站点根目录并解压（**不要**直接上传整个仓库目录，以免带入 `.git/`、`tests/`、`config.php` 等敏感或非运行文件）。
+2. 下载并上传**完整包**（`nest-ledger-full.zip`，含 `install/`、`schema.sql`、`api/`、`assets/`、`index.html`）：下载入口统一为 Releases 下载页 `https://github.com/sl818/Nest-api-releases/releases` 或 jsDelivr 完整包直链 `https://cdn.jsdelivr.net/gh/sl818/Nest-api-releases@V0.51/packages/V0.51/nest-ledger-full.zip`（国内服务器/网络推荐 jsDelivr 直链，具体版本 tag、SHA256 与实测大小以 Releases 页正文为准）。将完整包上传到站点根目录并解压（**不要**直接上传整个仓库目录，以免带入 `.git/`、`tests/`、`config.php` 等敏感或非运行文件）。
 3. 在站点根目录创建 `install.token`（权限 `600`，内容任意非空一行即可）：安装向导只校验该文件存在且非空。`config.php` 不用手写——向导第 3 步会原子生成（含 64 位 hex `app_secret`，权限 `0640`，不回显）；`app_secret` 默认就保存在 `config.php`（标准拓扑，无需迁移），`config.example.php` 仍保留为配置模板，可选进阶的 `NEST_APP_SECRET` / `NEST_SECRET_FILE` 与后续迁移见 [SECURITY.md](SECURITY.md) §2。
 4. Nginx 站点配置加入以下规则（**安装前**直接用这份规则，不要给 `/install/` 写任何 `location` 规则；装完删掉 `install/` 与 `install.token` 后再追加三条拒绝规则；每次修改后执行 `nginx -t && nginx -s reload`）：
    ```nginx
@@ -104,8 +104,8 @@ chmod 600 "$BACKUP_DIR/nest-$DAY.sql.gz.enc"
 ```
 index.html            页面结构与装配
 install/              首次建站安装向导（install/index.php，仅完整包包含，不进更新包）
-assets/css/           样式（01-base … 35-security-selfcheck、36-update-center、modules）
-assets/js/            脚本（01-config … 12-init，以及 favicon、models、security-selfcheck、update-center 等功能模块）
+assets/css/           样式（01-base … 35-security-selfcheck、36-update-center、37-update-popup、modules）
+assets/js/            脚本（01-config … 12-init，以及 favicon、models、security-selfcheck、update-center、update-popup 等功能模块）
 api/                  后端接口（bootstrap、auth、records、backup、favicon、models、probe、notify-core、notify-settings、calendar-ics、notify、update、update-core）
 tools/                打包与签名脚本（pack.py：生成并校验更新包与完整包；sign-update.mjs：维护者离线签名 update.json，不进 zip）
 config.example.php    配置模板

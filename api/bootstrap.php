@@ -42,6 +42,21 @@ const NEST_MAX_RECHARGES = 60; /* 单条记录最多保留的充值记录条数�
 const NEST_MAX_TAGS = 5; /* 单条记录最多标签数 */
 const NEST_MAX_TAG_LEN = 16; /* 单个标签最多字符数 */
 
+/* 审计日志保留与异常告警（ROADMAP §1.2）：
+   - 保留 90 天（同 probe_logs 口径），nest_audit() 写入后按 1/20 概率清理过期行（同 login_attempts 清理口径）；
+   - 异常事件（lockout / 批量 login_fail / export_ok / export_fail / key_reveal）经现有通知渠道 scmax/mail 推送纯文本告警。 */
+const NEST_AUDIT_RETENTION_DAYS = 90;
+const NEST_AUDIT_CLEANUP_PROBABILITY = 20; /* 约 1/N 概率触发旧审计清理 */
+const NEST_AUDIT_ALERT_LOGIN_FAIL_COUNT = 8; /* 窗口内 login_fail 达到该次数触发批量登录失败告警 */
+const NEST_AUDIT_ALERT_LOGIN_FAIL_WINDOW = 600; /* 批量判定窗口（秒） */
+const NEST_AUDIT_ALERT_COOLDOWN_LOCKOUT = 600; /* lockout 冷却（秒，按 detail 键） */
+const NEST_AUDIT_ALERT_COOLDOWN_EXPORT = 60; /* export_ok / export_fail 各自冷却（秒） */
+const NEST_AUDIT_ALERT_COOLDOWN_KEY_REVEAL = 300; /* key_reveal 冷却（秒，按记录 id 键） */
+const NEST_AUDIT_ALERT_COOLDOWN_LOGIN_FAIL_BATCH = 1800; /* 批量 login_fail 全局冷却（秒） */
+const NEST_AUDIT_ALERT_STATE_KEY = 'audit.alert.state'; /* app_state 冷却状态键 */
+const NEST_AUDIT_ALERT_STATE_TTL = 604800; /* 冷却状态条目保留 7 天 */
+const NEST_AUDIT_ALERT_DETAIL_MAX = 200; /* 告警正文 detail 最大字符数 */
+
 /* =========================================================
    配置
    ========================================================= */
@@ -362,15 +377,207 @@ function nest_cut(string $value, int $max): string
 }
 
 /**
+ * 写一条审计行（不触发清理 / 告警评估；供 nest_audit 与告警结果留痕复用）。
+ * 失败抛异常，由调用方兜底。
+ */
+function nest_audit_insert(PDO $pdo, string $event, string $detail = ''): void
+{
+    $pdo->prepare('INSERT INTO audit_logs (created_at, ip, event, detail) VALUES (?, ?, ?, ?)')
+        ->execute([nest_now(), nest_client_ip(), nest_cut($event, 40), nest_cut($detail, 255)]);
+}
+
+/**
+ * 清理超过保留期（NEST_AUDIT_RETENTION_DAYS=90 天）的 audit_logs 行；
+ * 只删 created_at 早于 cutoff 的行（近 90 天绝不误删），失败只记日志不抛异常，返回删除行数。
+ */
+function nest_audit_cleanup(PDO $pdo, ?int $nowTs = null): int
+{
+    try {
+        $cutoff = gmdate('Y-m-d\TH:i:s\Z', ($nowTs ?? time()) - NEST_AUDIT_RETENTION_DAYS * 86400);
+        $stmt = $pdo->prepare('DELETE FROM audit_logs WHERE created_at < ?');
+        $stmt->execute([$cutoff]);
+        return (int)$stmt->rowCount();
+    } catch (Throwable $e) {
+        error_log('[nest] audit cleanup failed: ' . $e->getMessage());
+        return 0;
+    }
+}
+
+/** 读取告警冷却状态映射（app_state 键 audit.alert.state；容错返回空数组） */
+function nest_audit_alert_state_get(PDO $pdo): array
+{
+    try {
+        $raw = nest_state_get($pdo, NEST_AUDIT_ALERT_STATE_KEY, '');
+        if (!is_string($raw) || $raw === '') {
+            return [];
+        }
+        $data = json_decode($raw, true);
+        if (!is_array($data)) {
+            return [];
+        }
+        $out = [];
+        foreach ($data as $k => $v) {
+            if (is_string($k) && $k !== '' && is_array($v) && isset($v['at']) && is_numeric($v['at'])) {
+                $out[substr($k, 0, 120)] = ['at' => (int)$v['at'], 'ok' => !empty($v['ok'])];
+            }
+        }
+        return $out;
+    } catch (Throwable $e) {
+        error_log('[nest] audit alert state read failed: ' . $e->getMessage());
+        return [];
+    }
+}
+
+/**
+ * 异常事件告警（ROADMAP §1.2）：仅对 lockout / 批量 login_fail / export_ok / export_fail / key_reveal 评估；
+ * 走现有通知渠道（notify.settings.channels.scmax / mail，跟随其开关；凭据复用 notify.secrets / notify.smtp），
+ * 按事件冷却去重（app_state 键 audit.alert.state，尝试即记 at）；结果写 audit_alert_sent / audit_alert_fail。
+ * 内部全 try/catch：任何失败只记日志与审计，绝不影响 nest_audit 所在业务请求；告警文本不含密码 / 密钥 / 口令。
+ */
+function nest_audit_alert(PDO $pdo, string $event, string $detail): void
+{
+    try {
+        $now = time();
+        /* 仅对白名单异常事件评估；其余事件直接返回（不加载通知库、不查库） */
+        if (!in_array($event, ['lockout', 'login_fail', 'export_ok', 'export_fail', 'key_reveal'], true)) {
+            return;
+        }
+        /* 懒加载通知核心库（bootstrap 不常驻加载 notify-core；函数已存在则直接复用） */
+        if (!function_exists('nest_notify_send_scmax')) {
+            require_once __DIR__ . '/notify-core.php';
+        }
+        $settings = nest_notify_get_settings($pdo);
+        $chSc = !empty($settings['channels']['scmax']);
+        $chMail = !empty($settings['channels']['mail']);
+        if (!$chSc && !$chMail) {
+            return;
+        }
+
+        $label = '';
+        $key = '';
+        $cooldown = 0;
+        if ($event === 'lockout') {
+            $label = '登录锁定';
+            $key = 'lockout:' . substr($detail, 0, 80);
+            $cooldown = NEST_AUDIT_ALERT_COOLDOWN_LOCKOUT;
+        } elseif ($event === 'login_fail') {
+            /* 批量 login_fail：窗口内（含本次）累计达到阈值才告警，全局一条冷却键 */
+            $cutoff = gmdate('Y-m-d\TH:i:s\Z', $now - NEST_AUDIT_ALERT_LOGIN_FAIL_WINDOW);
+            $cntStmt = $pdo->prepare('SELECT COUNT(*) FROM audit_logs WHERE event = ? AND created_at >= ?');
+            $cntStmt->execute(['login_fail', $cutoff]);
+            $cnt = (int)$cntStmt->fetchColumn();
+            if ($cnt < NEST_AUDIT_ALERT_LOGIN_FAIL_COUNT) {
+                return;
+            }
+            $label = '批量登录失败';
+            $key = 'login_fail_batch';
+            $cooldown = NEST_AUDIT_ALERT_COOLDOWN_LOGIN_FAIL_BATCH;
+            $detail = '近' . (int)round(NEST_AUDIT_ALERT_LOGIN_FAIL_WINDOW / 60) . '分钟内累计 ' . $cnt . ' 次登录失败';
+        } elseif ($event === 'export_ok' || $event === 'export_fail') {
+            $label = ($event === 'export_ok') ? '备份导出成功' : '备份导出失败';
+            $key = 'export:' . $event;
+            $cooldown = NEST_AUDIT_ALERT_COOLDOWN_EXPORT;
+        } elseif ($event === 'key_reveal') {
+            $label = 'API Key 查看';
+            $key = 'key_reveal:' . substr($detail, 0, 80);
+            $cooldown = NEST_AUDIT_ALERT_COOLDOWN_KEY_REVEAL;
+        } else {
+            return;
+        }
+
+        $state = nest_audit_alert_state_get($pdo);
+        if (isset($state[$key]) && ($now - (int)$state[$key]['at']) < $cooldown) {
+            return;
+        }
+
+        /* 尝试即记冷却时间（无论成败，避免渠道故障时每个事件同步重试拖慢业务请求）；顺带修剪过期条目 */
+        $state[$key] = ['at' => $now, 'ok' => false];
+        foreach ($state as $k => $v) {
+            if (($now - (int)$v['at']) > NEST_AUDIT_ALERT_STATE_TTL) {
+                unset($state[$k]);
+            }
+        }
+        try {
+            nest_state_set($pdo, NEST_AUDIT_ALERT_STATE_KEY, json_encode($state));
+        } catch (Throwable $e) {
+            error_log('[nest] audit alert state write failed: ' . $e->getMessage());
+        }
+
+        $title = '[Nest台账] 安全告警：' . $label;
+        $body = '时间（UTC）：' . gmdate('Y-m-d\TH:i:s\Z', $now) . "\n"
+            . '事件：' . $event . "\n"
+            . '详情：' . nest_cut($detail, NEST_AUDIT_ALERT_DETAIL_MAX) . "\n"
+            . '来源 IP：' . nest_client_ip() . "\n"
+            . '请登录后台核对最近的安全审计记录；如非本人操作请立即修改管理员密码。';
+
+        $secrets = ['scmaxKey' => '', 'smtpPass' => ''];
+        try {
+            $secrets = nest_notify_get_secrets_safe($pdo);
+        } catch (Throwable $e) {
+            /* 通知凭据不可用（app_secret 异常等）：本次跳过发送并留痕，不影响业务 */
+            try {
+                nest_audit_insert($pdo, 'audit_alert_fail', 'event=' . $event . ';ch=none');
+            } catch (Throwable $e2) {
+                error_log('[nest] audit alert record failed');
+            }
+            return;
+        }
+        $smtp = $chMail ? nest_notify_smtp_get($pdo) : [];
+        $seen = [];
+        $anyOk = false;
+        foreach (['scmax', 'mail'] as $ch) {
+            if ($ch === 'scmax' && !$chSc) {
+                continue;
+            }
+            if ($ch === 'mail' && !$chMail) {
+                continue;
+            }
+            $seen[] = $ch;
+            try {
+                $res = ($ch === 'scmax')
+                    ? nest_notify_send_scmax((string)$secrets['scmaxKey'], $title, $body)
+                    : nest_notify_send_smtp($smtp, (string)$secrets['smtpPass'], $title, $body);
+            } catch (Throwable $e) {
+                $res = ['ok' => false];
+            }
+            $ok = !empty($res['ok']);
+            if ($ok) {
+                $anyOk = true;
+            }
+            try {
+                nest_audit_insert($pdo, $ok ? 'audit_alert_sent' : 'audit_alert_fail', 'event=' . $event . ';ch=' . $ch);
+            } catch (Throwable $e2) {
+                error_log('[nest] audit alert record failed');
+            }
+        }
+        /* 至少一个渠道发送成功则把 ok=true 写回冷却状态（仅作状态记录；冷却仍以 at 为准） */
+        if ($anyOk && $seen !== []) {
+            try {
+                $state[$key]['ok'] = true;
+                nest_state_set($pdo, NEST_AUDIT_ALERT_STATE_KEY, json_encode($state));
+            } catch (Throwable $e) {
+                /* 状态写失败不影响已发送的告警 */
+            }
+        }
+    } catch (Throwable $e) {
+        error_log('[nest] audit alert failed: ' . $e->getMessage());
+    }
+}
+
+/**
  * 写审计日志（事件 + 截断后的非敏感详情）。永不抛错、不影响业务；
  * 调用方负责保证 detail 不含密码、明文密钥、口令或密文。
+ * 写入成功后：① 按约 1/20 概率清理 90 天前的旧审计；② 对异常事件评估推送告警（见 nest_audit_alert）。
  */
 function nest_audit(string $event, string $detail = ''): void
 {
     try {
         $pdo = nest_db();
-        $pdo->prepare('INSERT INTO audit_logs (created_at, ip, event, detail) VALUES (?, ?, ?, ?)')
-            ->execute([nest_now(), nest_client_ip(), nest_cut($event, 40), nest_cut($detail, 255)]);
+        nest_audit_insert($pdo, $event, $detail);
+        if (random_int(1, NEST_AUDIT_CLEANUP_PROBABILITY) === 1) {
+            nest_audit_cleanup($pdo);
+        }
+        nest_audit_alert($pdo, $event, $detail);
     } catch (Throwable $e) {
         error_log('[nest] audit write failed: ' . $e->getMessage());
     }
