@@ -24,8 +24,8 @@
 | 会话存储与 GC | `nest_start_session()` 在 `session_start()` 之前设置 `session.gc_maxlifetime = session_idle + 60` 秒，确保 PHP 会话回收不早于应用层闲置登出；会话文件保存在站点根内 `data/sessions/`（自动创建 0700；Nginx `location ^~ /data/ { deny all; return 404; }` 拒绝外部访问，`data/` 不入库、不进更新包）；目录创建失败或不可写时回退 PHP 默认 `save_path` 并写 `error_log`，不中断请求、不回显路径 |
 | 会话版本 | `app_state.session_epoch`：改密后递增，其他已登录会话下一次请求即 401 失效 |
 | 新鲜会话（再验证） | 查看明文密钥、导出备份等敏感操作要求距上次登录 / 再验证不超过 `reauth_window`（默认 600 秒）；过期返回 403 `reauth_required`，前端弹 `#reauthDialog` 要求重新输入当前密码 |
-| 登录限流 | IP（`login_max_attempts`，默认 5）与用户名（`login_max_user_attempts`，默认 5）双维度，窗口 `login_window`（默认 900 秒）内失败达阈值返回 429 `rate_limited`，统一文案「尝试次数过多，请稍后再试」（不区分账号是否存在）；登录、再验证 `reauth`、导出二次验证共用同一口径，锁定写 `lockout` 审计；窗口到期自动解锁 |
-| 导出保护 | `api/backup.php` 的 `GET` 在任何鉴权前直接 405；`POST action:'export'` 需登录 + CSRF + 当前登录密码二次验证（同样受双维度限流）；默认加密导出 `.nestbak`（PBKDF2-SHA256 600000 次 + AES-256-GCM，每次随机 salt16 / iv12 / tag16）；明文 JSON 导出必须显式 `ackPlain:true`；`decrypt` 校验失败统一 400 固定文案并写 `decrypt_fail`；导入失败不回显数据库异常原文 |
+| 登录限流 | IP（`login_max_attempts`，默认 5）与用户名（`login_max_user_attempts`，默认 5）双维度，窗口 `login_window`（默认 900 秒）内失败达阈值返回 429 `rate_limited`，统一文案「尝试次数过多，请稍后再试」（不区分账号是否存在）；登录、再验证 `reauth`、导出二次验证、备份解密 `decrypt` 共用同一口径，锁定写 `lockout` 审计；窗口到期自动解锁 |
+| 导出保护 | `api/backup.php` 的 `GET` 在任何鉴权前直接 405；`POST action:'export'` 需登录 + CSRF + 当前登录密码二次验证（同样受双维度限流）；默认加密导出 `.nestbak`（PBKDF2-SHA256 600000 次 + AES-256-GCM，每次随机 salt16 / iv12 / tag16）；明文 JSON 导出必须显式 `ackPlain:true`；`decrypt` 先做双维度锁定检查（锁定返回 429 `rate_limited` + `lockout` 审计），校验失败统一 400 固定文案、计 `login_attempts` 失败并写 `decrypt_fail`（成功不写 `login_attempts`）；导入失败不回显数据库异常原文 |
 | 出站请求（SSRF） | 抓图标 / 读模型目录统一走 `nest_http_get()`：仅 http(s)、逐跳校验目标解析到公网地址、限制重定向次数（≤3）、响应体积与超时；`allow_private_fetch` 生产必须 `false` |
 | 审计日志 | `audit_logs`（`created_at` / `ip` / `event` / `detail`），成功与失败关键动作均记录，`detail` 截断且不写密码、口令、密文、明文 Key |
 | 输入与输出 | 输出用户内容过 `esc()`；接口统一 JSON 并带 `X-Content-Type-Options: nosniff`、`X-Frame-Options: DENY`、`Referrer-Policy: no-referrer`、`Cache-Control: no-store` |
@@ -252,7 +252,7 @@ SHOW GRANTS FOR 'nest_ledger'@'127.0.0.1';
 | `records` | 订阅 / 中转站台账记录；`api_key_enc` 为 AES-256-GCM 密文，`api_key_mask` 为脱敏串；其余为业务字段（模型、计费、额度、充值、标签等） | 高（密文） |
 | `app_state` | 键值状态：`view`、`theme`、`lastExportAt`、`session_epoch` 等 | 低–中 |
 | `audit_logs` | 安全审计：`created_at`、`ip`、`event`、`detail`（不含密码 / 明文 Key / 口令 / 密文）；事件含 `login_ok`、`login_fail`、`logout`、`lockout`、`reauth_ok`、`reauth_fail`、`password_change`、`key_reveal`、`export_ok`、`export_fail`、`decrypt_fail`、`import` | 中（操作痕迹与 IP） |
-| `login_attempts` | 登录 / 再验证 / 导出二次验证的失败与成功尝试（`ip`、`username`、`attempted_at`、`success`），用于双维度限流；`api/auth.php` 登录时以 `random_int(1, 20) === 1`（约 1/20）概率调用 `nest_login_cleanup()` 清理窗口 4 倍前的旧行，`api/backup.php` 导出前仍每次清理；未触发清理不影响锁定统计（窗口查询条件会忽略过期行） | 中 |
+| `login_attempts` | 登录 / 再验证 / 导出二次验证 / 备份解密 `decrypt`（仅失败）的失败与成功尝试（`ip`、`username`、`attempted_at`、`success`），用于双维度限流；`api/auth.php` 登录时以 `random_int(1, 20) === 1`（约 1/20）概率调用 `nest_login_cleanup()` 清理窗口 4 倍前的旧行，`api/backup.php` 导出与解密前仍每次清理；未触发清理不影响锁定统计（窗口查询条件会忽略过期行） | 中 |
 | `probe_logs` | 中转站接通测试历史（状态码、延迟、协议、模型数、消息），每次检测追加；删除记录 / 覆盖导入时同步清理；`api/probe.php` 每次探活（POST）顺带删除 `tested_at` 早于 90 天前的日志（`NEST_PROBE_RETENTION_DAYS = 90`，失败只写日志、不影响探活） | 低–中 |
 
 ## 5. 部署检查
@@ -524,12 +524,12 @@ cd tests && node run-all.js cloud-security.js cloud-theme.js cloud-landing.js cl
 |---|---|---|
 | `login_ok` / `login_fail` | 用户名 | 登录成功 / 失败 |
 | `logout` | 用户名 | 主动登出 |
-| `lockout` | `ip:用户名` 或 `username:用户名` | 登录 / 再验证 / 导出二次验证触发限流锁定 |
+| `lockout` | `ip:用户名` 或 `username:用户名` | 登录 / 再验证 / 导出二次验证 / 备份解密 `decrypt` 触发限流锁定 |
 | `reauth_ok` / `reauth_fail` | 用户名 | 敏感操作前再验证成功 / 失败 |
 | `password_change` | 用户名 | 修改密码（其他会话版本失效） |
 | `key_reveal` | 记录 id | 查看 / 复制明文 API Key（唯一返回明文路径） |
 | `export_ok` / `export_fail` | `format=encrypted;count=8` / `bad_password` | 备份导出成功 / 登录密码错误 |
-| `decrypt_fail` | `auth` | 加密备份解锁失败 |
+| `decrypt_fail` | `auth` | 加密备份解锁失败（同时计 `login_attempts` 失败） |
 | `import` | `mode=replace;total=8;added=8;updated=0` | 导入备份 |
 
 示例查询（只查必要字段，不导出整库；时间条件用 UTC 与 `created_at` 对齐）：

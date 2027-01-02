@@ -3,7 +3,7 @@
  * Nest台账 · 备份接口（需要登录 + CSRF）
  * GET                                                             405（已下线，改由导出弹窗 POST 导出）
  * POST {action:'export', password, format:'encrypted'|'plain', passphrase?, ackPlain?}
- * POST {action:'decrypt', passphrase, envelope}
+ * POST {action:'decrypt', passphrase, envelope}   （失败计入 login_attempts 双维度限流）
  * POST {action:'import', mode:'merge'|'replace', records:[...]}
  */
 
@@ -217,13 +217,26 @@ if ($action === 'export') {
 
 /* =========================================================
    decrypt：校验信封并解密，返回明文 payload（不写库）
+   与登录 / 再验证 / 导出二次验证共用 login_attempts 双维度限流（ROADMAP §1.1）
    ========================================================= */
 if ($action === 'decrypt') {
+    $lc = nest_login_cfg();
+    $ip = nest_client_ip();
+    $username = (string)$user['username'];
+    nest_login_cleanup($pdo, $lc);
+    $lock = nest_login_lock_status($pdo, $ip, $username, $lc);
+    if ($lock !== null) {
+        nest_audit('lockout', $lock . ':' . $username);
+        nest_fail('尝试次数过多，请稍后再试', 429, ['code' => 'rate_limited']);
+    }
+
     $passphrase = isset($body['passphrase']) && is_string($body['passphrase']) ? $body['passphrase'] : '';
     $envelope = isset($body['envelope']) && is_array($body['envelope']) ? $body['envelope'] : null;
     $plain = $envelope !== null ? nest_backup_decrypt($envelope, $passphrase) : null;
     if ($plain === null) {
+        nest_login_record_attempt($pdo, $ip, $username, false);
         nest_audit('decrypt_fail', 'auth');
+        usleep(350000);
         nest_fail(NEST_BACKUP_DECRYPT_ERROR, 400);
     }
     $records = array_values($plain['records']);
